@@ -1,0 +1,138 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { problemMessage } from '../../../../core/http/problem-message';
+import { Member, MemberStatus, MemberStatusAction } from '../../../../core/models/member';
+import { GroupSessionService } from '../../../../core/services/group-session.service';
+import { POSITION_LABEL, STATUS_LABEL } from '../../member-labels';
+import { MemberApiService } from '../../services/member-api.service';
+
+type StatusFilter = MemberStatus | 'ALL';
+
+interface StatusOption {
+  action: MemberStatusAction;
+  label: string;
+  confirm: boolean;
+}
+
+const OPTIONS_BY_STATUS: Record<MemberStatus, StatusOption[]> = {
+  ACTIVE: [
+    { action: 'PUT_ON_LEAVE', label: 'Licença', confirm: false },
+    { action: 'DEACTIVATE', label: 'Inativar', confirm: true },
+  ],
+  ON_LEAVE: [
+    { action: 'RETURN_FROM_LEAVE', label: 'Voltar da licença', confirm: false },
+    { action: 'DEACTIVATE', label: 'Inativar', confirm: true },
+  ],
+  INACTIVE: [{ action: 'REACTIVATE', label: 'Reativar', confirm: false }],
+};
+
+const normalize = (text: string): string =>
+  text.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
+
+@Component({
+  selector: 'app-members-list',
+  standalone: false,
+  styleUrl: './members-list.scss',
+  templateUrl: './members-list.html',
+})
+export class MembersList {
+  private readonly api = inject(MemberApiService);
+
+  protected readonly isManager = inject(GroupSessionService).isManager;
+  protected readonly positionLabel = POSITION_LABEL;
+  protected readonly statusLabel = STATUS_LABEL;
+  protected readonly filters: { value: StatusFilter; label: string }[] = [
+    { value: 'ACTIVE', label: 'Ativos' },
+    { value: 'ON_LEAVE', label: 'Em licença' },
+    { value: 'INACTIVE', label: 'Inativos' },
+    { value: 'ALL', label: 'Todos' },
+  ];
+
+  protected readonly members = signal<Member[]>([]);
+  protected readonly loading = signal(true);
+  protected readonly errorMessage = signal<string | null>(null);
+  protected readonly actionError = signal<string | null>(null);
+  protected readonly statusFilter = signal<StatusFilter>('ACTIVE');
+  protected readonly search = signal('');
+  protected readonly pending = signal<{ id: string; action: MemberStatusAction } | null>(null);
+  protected readonly busyId = signal<string | null>(null);
+
+  protected readonly counts = computed(() => {
+    const all = this.members();
+    return {
+      ALL: all.length,
+      ACTIVE: all.filter((member) => member.status === 'ACTIVE').length,
+      ON_LEAVE: all.filter((member) => member.status === 'ON_LEAVE').length,
+      INACTIVE: all.filter((member) => member.status === 'INACTIVE').length,
+    } satisfies Record<StatusFilter, number>;
+  });
+
+  protected readonly visible = computed(() => {
+    const filter = this.statusFilter();
+    const term = normalize(this.search().trim());
+    return this.members()
+      .filter((member) => filter === 'ALL' || member.status === filter)
+      .filter((member) => term === '' || normalize(member.fullName).includes(term))
+      .sort((a, b) => a.fullName.localeCompare(b.fullName, 'pt-BR'));
+  });
+
+  constructor() {
+    this.load();
+  }
+
+  protected load(): void {
+    this.loading.set(true);
+    this.errorMessage.set(null);
+    this.api.list().subscribe({
+      next: (members) => {
+        this.members.set(members);
+        this.loading.set(false);
+      },
+      error: (error: unknown) => {
+        this.errorMessage.set(problemMessage(error, 'Não foi possível carregar os membros.'));
+        this.loading.set(false);
+      },
+    });
+  }
+
+  protected onSearch(event: Event): void {
+    this.search.set((event.target as HTMLInputElement).value);
+  }
+
+  protected optionsFor(member: Member): StatusOption[] {
+    return OPTIONS_BY_STATUS[member.status];
+  }
+
+  protected isPending(member: Member, option: StatusOption): boolean {
+    const pending = this.pending();
+    return pending?.id === member.id && pending.action === option.action;
+  }
+
+  /** Ações destrutivas pedem uma segunda confirmação na própria tela. */
+  protected request(member: Member, option: StatusOption): void {
+    this.actionError.set(null);
+    if (option.confirm && !this.isPending(member, option)) {
+      this.pending.set({ id: member.id, action: option.action });
+      return;
+    }
+    this.apply(member, option.action);
+  }
+
+  protected cancelPending(): void {
+    this.pending.set(null);
+  }
+
+  private apply(member: Member, action: MemberStatusAction): void {
+    this.pending.set(null);
+    this.busyId.set(member.id);
+    this.api.changeStatus(member.id, action).subscribe({
+      next: (updated) => {
+        this.members.update((list) => list.map((item) => (item.id === updated.id ? updated : item)));
+        this.busyId.set(null);
+      },
+      error: (error: unknown) => {
+        this.actionError.set(problemMessage(error));
+        this.busyId.set(null);
+      },
+    });
+  }
+}

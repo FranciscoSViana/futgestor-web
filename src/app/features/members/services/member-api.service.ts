@@ -1,0 +1,42 @@
+import { HttpClient } from '@angular/common/http';
+import { inject, Service } from '@angular/core';
+import { Observable } from 'rxjs';
+import { AppConfigService } from '../../../core/config/app-config.service';
+import { Member, MemberInput, MemberStatusAction } from '../../../core/models/member';
+import { GroupSessionService } from '../../../core/services/group-session.service';
+
+/** Cliente de /api/v1/g/{slug}/members. O grupo vem do vínculo já carregado pelo groupGuard. */
+@Service()
+export class MemberApiService {
+    private readonly http = inject(HttpClient);
+    private readonly config = inject(AppConfigService);
+    private readonly groupSession = inject(GroupSessionService);
+
+    list(): Observable<Member[]> {
+        return this.http.get<Member[]>(this.baseUrl());
+    }
+
+    get(id: string): Observable<Member> {
+        return this.http.get<Member>(`${this.baseUrl()}/${encodeURIComponent(id)}`);
+    }
+
+    register(input: MemberInput): Observable<Member> {
+        return this.http.post<Member>(this.baseUrl(), input);
+    }
+
+    update(id: string, input: MemberInput): Observable<Member> {
+        return this.http.put<Member>(`${this.baseUrl()}/${encodeURIComponent(id)}`, input);
+    }
+
+    changeStatus(id: string, action: MemberStatusAction): Observable<Member> {
+        return this.http.post<Member>(`${this.baseUrl()}/${encodeURIComponent(id)}/status`, { action });
+    }
+
+    private baseUrl(): string {
+        const slug = this.groupSession.current()?.groupSlug;
+        if (!slug) {
+            throw new Error('Grupo não carregado.');
+        }
+        return `${this.config.apiBaseUrl}/g/${encodeURIComponent(slug)}/members`;
+    }
+}

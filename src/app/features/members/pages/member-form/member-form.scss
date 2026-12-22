@@ -1,0 +1,14 @@
+.form-card {
+    max-width: 32rem;
+}
+
+.form-actions {
+    display: grid;
+    gap: 0.75rem;
+}
+
+@media (min-width: 48rem) {
+    .form-actions {
+        grid-template-columns: 1fr 1fr;
+    }
+}

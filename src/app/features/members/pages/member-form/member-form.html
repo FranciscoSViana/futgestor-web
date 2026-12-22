@@ -1,0 +1,57 @@
+<h1 class="page-title">{{ editing ? 'Editar membro' : 'Novo membro' }}</h1>
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else {
+<form class="card form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @let nameInvalid = form.controls.fullName.touched && form.controls.fullName.invalid;
+    <div class="field">
+        <label for="nome">Nome completo</label>
+        <input id="nome" type="text" formControlName="fullName" autocomplete="off" maxlength="120"
+            [attr.aria-invalid]="nameInvalid" [attr.aria-describedby]="nameInvalid ? 'nome-erro' : null" />
+        @if (nameInvalid) {
+        <p id="nome-erro" class="field-error">Informe o nome (de 2 a 120 caracteres).</p>
+        }
+    </div>
+
+    <div class="field">
+        <label for="telefone">Telefone (opcional)</label>
+        <input id="telefone" type="tel" formControlName="phone" autocomplete="off" maxlength="20" inputmode="tel" />
+    </div>
+
+    <div class="field">
+        <label for="posicao">Posição</label>
+        <select id="posicao" formControlName="position">
+            @for (position of positions; track position.value) {
+            <option [value]="position.value">{{ position.label }}</option>
+            }
+        </select>
+    </div>
+
+    @let dateInvalid = form.controls.joinedOn.touched && form.controls.joinedOn.invalid;
+    <div class="field">
+        <label for="entrada">Data de entrada{{ editing ? '' : ' (opcional)' }}</label>
+        <input id="entrada" type="date" formControlName="joinedOn" [attr.aria-invalid]="dateInvalid"
+            [attr.aria-describedby]="dateInvalid ? 'entrada-erro' : null" />
+        @if (dateInvalid) {
+        <p id="entrada-erro" class="field-error">Informe a data de entrada.</p>
+        }
+    </div>
+
+    <div class="field">
+        <label for="obs">Observações (opcional)</label>
+        <textarea id="obs" formControlName="notes" rows="3" maxlength="500"></textarea>
+    </div>
+
+    @if (errorMessage(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="form-actions">
+        <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Salvando…' : 'Salvar' }}
+        </button>
+        <a class="btn btn-secondary" [routerLink]="listPath()">Cancelar</a>
+    </div>
+</form>
+}
