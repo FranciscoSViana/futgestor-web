@@ -1,0 +1,144 @@
+<h1 class="page-title">Acréscimos</h1>
+<p class="muted">Valores extras cobrados junto com a mensalidade (churrasco, confraternização…). Podem valer só em um
+    mês ou se repetir todo mês.</p>
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (isManager()) {
+<form class="card block" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
+    <h2>Novo acréscimo</h2>
+
+    @let nameInvalid = createForm.controls.name.touched && createForm.controls.name.invalid;
+    <div class="field">
+        <label for="ac-nome">Nome</label>
+        <input id="ac-nome" type="text" formControlName="name" maxlength="80" autocomplete="off"
+            [attr.aria-invalid]="nameInvalid" />
+        @if (nameInvalid) {
+        <p class="field-error">Informe o nome (de 2 a 80 caracteres).</p>
+        }
+    </div>
+
+    @let amountInvalid = createForm.controls.amount.touched && createForm.controls.amount.invalid;
+    <div class="field">
+        <label for="ac-valor">Valor (R$)</label>
+        <input id="ac-valor" type="text" inputmode="decimal" formControlName="amount" autocomplete="off"
+            placeholder="Ex.: 30,00" [attr.aria-invalid]="amountInvalid" />
+        @if (amountInvalid) {
+        <p class="field-error">Informe um valor maior que zero, com até 2 casas.</p>
+        }
+    </div>
+
+    @let monthInvalid = createForm.controls.firstMonth.touched && createForm.controls.firstMonth.invalid;
+    <div class="field">
+        <label for="ac-mes">Primeiro mês de cobrança</label>
+        <input id="ac-mes" type="month" formControlName="firstMonth" [attr.aria-invalid]="monthInvalid" />
+        @if (monthInvalid) {
+        <p class="field-error">Informe o mês.</p>
+        }
+    </div>
+
+    <label class="check">
+        <input type="checkbox" formControlName="recurring" />
+        <span>Repete todo mês até ser inativado</span>
+    </label>
+
+    <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Criar acréscimo'
+        }}</button>
+</form>
+}
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (items().length === 0 && !error()) {
+<p class="muted" role="status">Nenhum acréscimo cadastrado.</p>
+} @else {
+<ul class="items" aria-label="Lista de acréscimos">
+    @for (item of items(); track item.id) {
+    <li class="card item" [class.is-inactive]="item.deactivated">
+        <div class="item-head">
+            <h2 class="item-name">{{ item.name }}</h2>
+            <span class="badge">{{ item.recurring ? 'Recorrente' : 'Único' }}</span>
+            @if (item.deactivated && item.inactiveFrom) {
+            <span class="badge" data-status="INACTIVE">Inativo desde {{ month(item.inactiveFrom) }}</span>
+            }
+        </div>
+
+        <p class="item-meta">
+            {{ item.currentAmount !== null ? money(item.currentAmount) : 'Sem valor vigente' }}
+            · desde {{ month(item.firstMonth) }}
+        </p>
+
+        @if (item.exemptMembers.length > 0) {
+        <p class="item-meta">Isentos: {{ memberNames(item.exemptMembers) }}</p>
+        }
+
+        @if (item.amountHistory.length > 1) {
+        <ul class="history" aria-label="Histórico de valores">
+            @for (price of item.amountHistory; track price.effectiveFrom) {
+            <li><span>A partir de {{ month(price.effectiveFrom) }}</span> <strong>{{ money(price.amount) }}</strong>
+            </li>
+            }
+        </ul>
+        }
+
+        @if (isManager()) {
+        <div class="item-actions">
+            <button class="btn btn-secondary btn-sm" type="button" (click)="open(item, 'amount')">Reajustar
+                valor</button>
+            <button class="btn btn-secondary btn-sm" type="button" (click)="open(item, 'exempt')">Isenções</button>
+            @if (!item.deactivated) {
+            <button class="btn btn-secondary btn-sm" type="button" (click)="open(item, 'deactivate')">Inativar</button>
+            }
+        </div>
+
+        @if (panel()?.id === item.id) {
+        <form class="panel" [formGroup]="panelForm" (ngSubmit)="submitPanel(item)">
+            @if (isOpen(item, 'amount')) {
+            <div class="field">
+                <label [for]="'novo-valor-' + item.id">Novo valor (R$)</label>
+                <input [id]="'novo-valor-' + item.id" type="text" inputmode="decimal" formControlName="amount"
+                    autocomplete="off" />
+            </div>
+            <div class="field">
+                <label [for]="'vale-' + item.id">Vale a partir de</label>
+                <input [id]="'vale-' + item.id" type="month" formControlName="month" />
+            </div>
+            } @else if (isOpen(item, 'deactivate')) {
+            <div class="field">
+                <label [for]="'inativa-' + item.id">Deixa de ser cobrado a partir de</label>
+                <input [id]="'inativa-' + item.id" type="month" formControlName="month" />
+            </div>
+            } @else {
+            <div class="field">
+                <label [for]="'membro-' + item.id">Membro</label>
+                <select [id]="'membro-' + item.id" formControlName="memberId">
+                    <option value="">Escolha…</option>
+                    @for (member of selectable(); track member.id) {
+                    <option [value]="member.id">{{ member.fullName }}</option>
+                    }
+                </select>
+            </div>
+            <div class="field">
+                <label [for]="'acao-' + item.id">O que fazer</label>
+                <select [id]="'acao-' + item.id" formControlName="action">
+                    <option value="EXEMPT">Isentar deste acréscimo</option>
+                    <option value="REMOVE">Remover a isenção</option>
+                </select>
+            </div>
+            }
+            @if (panelError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+            }
+            <div class="item-actions">
+                <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving()">Confirmar</button>
+                <button class="btn btn-secondary btn-sm" type="button" (click)="closePanel()">Cancelar</button>
+            </div>
+        </form>
+        }
+        }
+    </li>
+    }
+</ul>
+}

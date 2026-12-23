@@ -20,6 +20,21 @@ const routes: Routes = [
         loadChildren: () =>
           import('../features/members/members-module').then((m) => m.MembersModule),
       },
+      {
+        path: 'plan', // NOVO
+        title: 'Plano - FutGestor',
+        loadChildren: () => import('../features/plan/plan-module').then((m) => m.PlanModule),
+      },
+      {
+        path: 'billing', // NOVO
+        title: 'Cobranças - FutGestor',
+        loadChildren: () => import('../features/billing/billing-module').then((m) => m.BillingModule),
+      },
+      {
+        path: 'events', // NOVO
+        title: 'Eventos - FutGestor', // NOVO
+        loadChildren: () => import('../features/events/events-module').then((m) => m.EventsModule), // NOVO
+      }, // NOVO
     ],
   },
 ];

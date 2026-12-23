@@ -1,0 +1,109 @@
+<h1 class="page-title">Quadras</h1>
+<p class="muted">Locais onde o grupo joga e o valor mensal da locação.</p>
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (isManager()) {
+<form class="card block" [formGroup]="createForm" (ngSubmit)="create()" novalidate>
+    <h2>Nova quadra</h2>
+
+    @let nameInvalid = createForm.controls.name.touched && createForm.controls.name.invalid;
+    <div class="field">
+        <label for="qd-nome">Nome</label>
+        <input id="qd-nome" type="text" formControlName="name" maxlength="80" autocomplete="off"
+            [attr.aria-invalid]="nameInvalid" />
+        @if (nameInvalid) {
+        <p class="field-error">Informe o nome (de 2 a 80 caracteres).</p>
+        }
+    </div>
+
+    @let rentInvalid = createForm.controls.rent.touched && createForm.controls.rent.invalid;
+    <div class="field">
+        <label for="qd-valor">Locação por mês (R$)</label>
+        <input id="qd-valor" type="text" inputmode="decimal" formControlName="rent" autocomplete="off"
+            placeholder="Ex.: 800,00" [attr.aria-invalid]="rentInvalid" />
+        @if (rentInvalid) {
+        <p class="field-error">Informe um valor maior que zero, com até 2 casas.</p>
+        }
+    </div>
+
+    <div class="field">
+        <label for="qd-mes">Vale a partir de (opcional)</label>
+        <input id="qd-mes" type="month" formControlName="effectiveFrom" />
+        <p class="muted hint">Em branco = mês atual.</p>
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Cadastrar quadra'
+        }}</button>
+</form>
+}
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (items().length === 0 && !error()) {
+<p class="muted" role="status">Nenhuma quadra cadastrada.</p>
+} @else {
+<ul class="items" aria-label="Lista de quadras">
+    @for (item of items(); track item.id) {
+    <li class="card item" [class.is-inactive]="!item.active">
+        <div class="item-head">
+            <h2 class="item-name">{{ item.name }}</h2>
+            <span class="badge" [attr.data-status]="item.active ? 'ACTIVE' : 'INACTIVE'">{{ item.active ? 'Ativa' :
+                'Inativa' }}</span>
+        </div>
+        <p class="item-meta">
+            Locação: {{ item.currentRent !== null ? money(item.currentRent) + ' por mês' : 'sem valor vigente' }}
+        </p>
+
+        @if (item.rentHistory.length > 1) {
+        <ul class="history" aria-label="Histórico da locação">
+            @for (price of item.rentHistory; track price.effectiveFrom) {
+            <li><span>A partir de {{ month(price.effectiveFrom) }}</span> <strong>{{ money(price.amount) }}</strong>
+            </li>
+            }
+        </ul>
+        }
+
+        @if (isManager()) {
+        <div class="item-actions">
+            <button class="btn btn-secondary btn-sm" type="button" (click)="open(item, 'rename')">Renomear</button>
+            <button class="btn btn-secondary btn-sm" type="button" (click)="open(item, 'rent')">Alterar locação</button>
+            <button class="btn btn-secondary btn-sm" type="button" [disabled]="saving()" (click)="toggleStatus(item)">
+                {{ item.active ? 'Inativar' : 'Reativar' }}
+            </button>
+        </div>
+
+        @if (panel()?.id === item.id) {
+        <form class="panel" [formGroup]="panelForm" (ngSubmit)="submitPanel(item)">
+            @if (isOpen(item, 'rename')) {
+            <div class="field">
+                <label [for]="'nome-' + item.id">Novo nome</label>
+                <input [id]="'nome-' + item.id" type="text" formControlName="name" maxlength="80" autocomplete="off" />
+            </div>
+            } @else {
+            <div class="field">
+                <label [for]="'locacao-' + item.id">Novo valor da locação (R$)</label>
+                <input [id]="'locacao-' + item.id" type="text" inputmode="decimal" formControlName="rent"
+                    autocomplete="off" />
+            </div>
+            <div class="field">
+                <label [for]="'vale-' + item.id">Vale a partir de</label>
+                <input [id]="'vale-' + item.id" type="month" formControlName="month" />
+            </div>
+            }
+            @if (panelError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+            }
+            <div class="item-actions">
+                <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving()">Confirmar</button>
+                <button class="btn btn-secondary btn-sm" type="button" (click)="closePanel()">Cancelar</button>
+            </div>
+        </form>
+        }
+        }
+    </li>
+    }
+</ul>
+}

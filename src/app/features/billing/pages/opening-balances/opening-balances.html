@@ -1,0 +1,83 @@
+<p><a [routerLink]="['..']">← Cobranças</a></p>
+<h1 class="page-title">Importar saldo inicial</h1>
+<p class="muted">
+    Dívida ou crédito que cada membro já tinha na data de corte. Baixe o modelo, preencha e envie. Primeiro o arquivo é
+    só validado; nada é gravado até você confirmar. Depois de gravado, o saldo fica no razão e não pode ser apagado.
+</p>
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+
+<section class="card block" aria-label="Passo 1: modelo">
+    <h2>1. Baixar o modelo</h2>
+    <p class="muted">Traz todos os membros do grupo (id e nome). Preencha tipo, valor e observação.</p>
+    <button class="btn btn-secondary" type="button" [disabled]="working()" (click)="downloadTemplate()">Baixar modelo
+        (CSV)</button>
+</section>
+
+<section class="card block" aria-label="Passo 2: arquivo">
+    <h2>2. Enviar o arquivo preenchido</h2>
+    <div class="field">
+        <label for="sb-corte">Data de corte (dia 1 do mês)</label>
+        <input id="sb-corte" type="date" [value]="cutoff()" (change)="setCutoff($event)" />
+        @if (cutoff() !== '' && !cutoffValid()) {
+        <p class="field-error">A data de corte precisa ser o dia 1 de um mês.</p>
+        }
+    </div>
+    <div class="field">
+        <label for="sb-arquivo">Arquivo CSV</label>
+        <input id="sb-arquivo" type="file" accept=".csv,text/csv" (change)="setFile($event)" />
+    </div>
+    <button class="btn btn-primary" type="button" [disabled]="!canValidate()" (click)="validate()">
+        {{ working() ? 'Processando…' : 'Validar arquivo' }}
+    </button>
+</section>
+
+@if (result(); as r) {
+<section class="card block" aria-label="Resultado">
+    @if (r.confirmed) {
+    <h2>Saldo inicial gravado</h2>
+    } @else if (r.valid) {
+    <h2>Arquivo válido</h2>
+    } @else {
+    <h2>O arquivo tem erros</h2>
+    }
+
+    @if (r.valid) {
+    <dl class="summary" aria-label="Resumo da importação">
+        <div>
+            <dt>Linhas</dt>
+            <dd>{{ r.rows }}</dd>
+        </div>
+        <div>
+            <dt>Ignoradas</dt>
+            <dd>{{ r.skipped }}</dd>
+        </div>
+        <div>
+            <dt>Dívidas</dt>
+            <dd>{{ r.debtCount }} · {{ money(r.totalDebt) }}</dd>
+        </div>
+        <div>
+            <dt>Créditos</dt>
+            <dd>{{ r.creditCount }} · {{ money(r.totalCredit) }}</dd>
+        </div>
+    </dl>
+    @if (r.confirmed) {
+    <p class="muted" role="status">Importação concluída. Veja o saldo de cada membro no extrato.</p>
+    } @else {
+    <p class="muted">Confira os totais. Ao confirmar, os saldos são gravados e não podem ser apagados.</p>
+    <button class="btn btn-primary" type="button" [disabled]="!canConfirm()" (click)="confirm()">
+        {{ working() ? 'Gravando…' : 'Confirmar importação' }}
+    </button>
+    }
+    } @else {
+    <p class="muted">Corrija as linhas abaixo e envie o arquivo de novo. Nada foi gravado.</p>
+    <ul class="errors" aria-label="Erros por linha">
+        @for (item of r.errors; track $index) {
+        <li><strong>Linha {{ item.line }}:</strong> {{ item.message }}</li>
+        }
+    </ul>
+    }
+</section>
+}

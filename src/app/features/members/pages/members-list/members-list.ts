@@ -56,6 +56,9 @@ export class MembersList {
   protected readonly pending = signal<{ id: string; action: MemberStatusAction } | null>(null);
   protected readonly busyId = signal<string | null>(null);
 
+  protected readonly linkPendingId = signal<string | null>(null); // NOVO
+  protected readonly linkedNotice = signal<string | null>(null); // NOVO
+
   protected readonly counts = computed(() => {
     const all = this.members();
     return {
@@ -116,6 +119,33 @@ export class MembersList {
     }
     this.apply(member, option.action);
   }
+
+  /** Vincular a própria conta não tem "desfazer" na tela: pede uma segunda confirmação. */ // NOVO
+  protected requestLinkMe(member: Member): void { // NOVO
+    this.actionError.set(null); // NOVO
+    this.linkedNotice.set(null); // NOVO
+    if (this.linkPendingId() !== member.id) { // NOVO
+      this.linkPendingId.set(member.id); // NOVO
+      return; // NOVO
+    } // NOVO
+    this.linkPendingId.set(null); // NOVO
+    this.busyId.set(member.id); // NOVO
+    this.api.linkMyAccount(member.id).subscribe({ // NOVO
+      next: (updated) => { // NOVO
+        this.members.update((list) => list.map((item) => (item.id === updated.id ? updated : item))); // NOVO
+        this.linkedNotice.set(`Sua conta agora está vinculada ao cadastro de ${updated.fullName}.`); // NOVO
+        this.busyId.set(null); // NOVO
+      }, // NOVO
+      error: (error: unknown) => { // NOVO
+        this.actionError.set(problemMessage(error, 'Não foi possível vincular sua conta.')); // NOVO
+        this.busyId.set(null); // NOVO
+      }, // NOVO
+    }); // NOVO
+  } // NOVO
+
+  protected cancelLinkMe(): void { // NOVO
+    this.linkPendingId.set(null); // NOVO
+  } // NOVO
 
   protected cancelPending(): void {
     this.pending.set(null);

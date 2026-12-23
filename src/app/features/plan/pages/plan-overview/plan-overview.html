@@ -1,0 +1,102 @@
+<h1 class="page-title">Plano</h1>
+
+<section class="card block" aria-labelledby="titulo-mensalidade">
+    <h2 id="titulo-mensalidade">Mensalidade</h2>
+
+    @if (fee(); as data) {
+    @if (data.currentFee !== null) {
+    <p class="current">{{ money(data.currentFee) }} <span class="muted">por mês</span></p>
+    } @else {
+    <p class="muted">Nenhuma mensalidade definida ainda.</p>
+    }
+
+    @if (data.history.length > 0) {
+    <h3>Histórico de valores</h3>
+    <ul class="history" aria-label="Histórico de mensalidades">
+        @for (price of data.history; track price.effectiveFrom) {
+        <li><span>A partir de {{ month(price.effectiveFrom) }}</span> <strong>{{ money(price.amount) }}</strong></li>
+        }
+    </ul>
+    }
+    } @else if (!feeError()) {
+    <p class="muted" role="status">Carregando…</p>
+    }
+
+    @if (feeError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    @if (isManager() && fee()) {
+    <form [formGroup]="feeForm" (ngSubmit)="saveFee()" novalidate>
+        <h3>{{ fee()!.currentFee === null ? 'Definir mensalidade' : 'Reajustar mensalidade' }}</h3>
+
+        @let amountInvalid = feeForm.controls.amount.touched && feeForm.controls.amount.invalid;
+        <div class="field">
+            <label for="valor">Novo valor (R$)</label>
+            <input id="valor" type="text" inputmode="decimal" autocomplete="off" formControlName="amount"
+                placeholder="Ex.: 50,00" [attr.aria-invalid]="amountInvalid" />
+            @if (amountInvalid) {
+            <p class="field-error">Informe um valor maior que zero, com até 2 casas (ex.: 50,00).</p>
+            }
+        </div>
+
+        <div class="field">
+            <label for="a-partir">Vale a partir de (opcional)</label>
+            <input id="a-partir" type="month" formControlName="effectiveFrom" />
+            <p class="hint muted">Em branco = mês atual. O reajuste vale dali para frente.</p>
+        </div>
+
+        <button class="btn btn-primary" type="submit" [disabled]="feeSaving()">
+            {{ feeSaving() ? 'Salvando…' : 'Salvar mensalidade' }}
+        </button>
+        @if (feeSaved()) {
+        <p class="muted" role="status">Mensalidade salva.</p>
+        }
+    </form>
+    }
+</section>
+
+<section class="card block" aria-labelledby="titulo-regras">
+    <h2 id="titulo-regras">Regras de cobrança</h2>
+
+    @if (policyError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    @if (policy(); as current) {
+    @if (isManager()) {
+    <form [formGroup]="policyForm" (ngSubmit)="savePolicy()">
+        <label class="check">
+            <input type="checkbox" formControlName="goalkeeperExempt" />
+            <span>Goleiro não paga mensalidade</span>
+        </label>
+        <label class="check">
+            <input type="checkbox" formControlName="onLeaveCharged" />
+            <span>Quem está de licença continua pagando</span>
+        </label>
+        <div class="field">
+            <label for="entrada-meio">Quem entra no meio do mês paga</label>
+            <select id="entrada-meio" formControlName="midMonthEntry">
+                @for (rule of entryRules; track rule.value) {
+                <option [value]="rule.value">{{ rule.label }}</option>
+                }
+            </select>
+        </div>
+        <button class="btn btn-primary" type="submit" [disabled]="policySaving()">
+            {{ policySaving() ? 'Salvando…' : 'Salvar regras' }}
+        </button>
+        @if (policySaved()) {
+        <p class="muted" role="status">Regras salvas.</p>
+        }
+    </form>
+    } @else {
+    <ul class="rules">
+        <li>Goleiro: {{ current.goalkeeperExempt ? 'não paga mensalidade' : 'paga mensalidade' }}</li>
+        <li>Licença: {{ current.onLeaveCharged ? 'continua pagando' : 'não paga' }}</li>
+        <li>Entrada no meio do mês: {{ entryLabel(current.midMonthEntry) }}</li>
+    </ul>
+    }
+    } @else if (!policyError()) {
+    <p class="muted" role="status">Carregando…</p>
+    }
+</section>

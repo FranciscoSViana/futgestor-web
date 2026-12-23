@@ -32,6 +32,11 @@ export class MemberApiService {
         return this.http.post<Member>(`${this.baseUrl()}/${encodeURIComponent(id)}/status`, { action });
     }
 
+    /** O gestor liga a própria conta ao cadastro {@code id} (quem também joga). */
+    linkMyAccount(id: string): Observable<Member> { // NOVO
+        return this.http.post<Member>(`${this.baseUrl()}/${encodeURIComponent(id)}/link-me`, {}); // NOVO
+    } // NOVO
+
     private baseUrl(): string {
         const slug = this.groupSession.current()?.groupSlug;
         if (!slug) {

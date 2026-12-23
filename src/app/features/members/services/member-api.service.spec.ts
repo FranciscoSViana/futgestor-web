@@ -44,6 +44,12 @@ describe('MemberApiService', () => {
     expect(req.request.body).toEqual({ action: 'PUT_ON_LEAVE' });
   });
 
+  it('linkMyAccount faz POST em /members/{id}/link-me', () => { // NOVO
+    api.linkMyAccount('m1').subscribe(); // NOVO
+    const req = http.expectOne({ method: 'POST', url: '/api/v1/g/tqfc/members/m1/link-me' }); // NOVO
+    expect(req.request.body).toEqual({}); // NOVO
+  }); // NOVO
+
   it('falha de forma clara se o grupo não foi carregado', () => {
     current.set(null);
     expect(() => api.list()).toThrow('Grupo não carregado.');

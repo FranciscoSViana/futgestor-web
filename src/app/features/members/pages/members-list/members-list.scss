@@ -71,3 +71,15 @@
         grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
     }
 }
+
+.notice {
+    /* NOVO */
+    margin: 0 0 var(--space-3, 0.75rem);
+    /* NOVO */
+    padding: 0.625rem 0.75rem;
+    /* NOVO */
+    border-radius: 0.5rem;
+    /* NOVO */
+    border: 1px solid currentColor;
+    /* NOVO */
+}

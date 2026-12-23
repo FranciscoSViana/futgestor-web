@@ -1,0 +1,40 @@
+<h1 class="page-title">Eventos</h1>
+<p class="muted">Churrascos, jogos e confraternizações. O custo é rateado entre os participantes e vira cobrança.</p>
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (creating()) {
+<section class="card block" aria-label="Novo evento">
+    <h2>Novo evento</h2>
+    <app-event-form submitLabel="Cadastrar evento" [saving]="saving()" [serverError]="createError()"
+        (save)="create($event)" (cancel)="cancelCreate()" />
+</section>
+} @else {
+<p><button class="btn btn-primary" type="button" (click)="startCreate()">Novo evento</button></p>
+}
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (items().length === 0 && !error()) {
+<p class="muted" role="status">Nenhum evento cadastrado.</p>
+} @else {
+<ul class="items" aria-label="Lista de eventos">
+    @for (item of items(); track item.id) {
+    <li>
+        <a class="card item" [routerLink]="[item.id]">
+            <span class="item-head">
+                <strong class="item-title">{{ item.title }}</strong>
+                <span class="badge" data-status="ACTIVE">{{ typeLabel(item.type) }}</span>
+            </span>
+            <span class="item-meta">
+                {{ date(item.date) }} · {{ item.participantCount }}
+                {{ item.participantCount === 1 ? 'participante' : 'participantes' }} ·
+                {{ item.totalCost > 0 ? money(item.totalCost) : 'sem custo informado' }}
+            </span>
+        </a>
+    </li>
+    }
+</ul>
+}

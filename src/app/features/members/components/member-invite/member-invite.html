@@ -1,0 +1,50 @@
+@if (!open()) {
+<button class="btn btn-secondary btn-sm" type="button" (click)="toggle()">Convidar para o app</button>
+} @else {
+<section class="invite" [attr.aria-label]="'Convite de ' + member().fullName">
+    @if (issued(); as data) {
+    <p class="invite-title">Convite gerado</p>
+    <p class="muted">
+        Válido até {{ data.expiresAt | date: 'dd/MM/yyyy HH:mm' }} e de uso único. Ele não será mostrado de novo.
+    </p>
+    <div class="field">
+        <label [for]="'link-' + member().id">Link do convite</label>
+        <input [id]="'link-' + member().id" type="text" readonly [value]="link()"
+            (focus)="$any($event.target).select()" />
+    </div>
+    <div class="invite-actions">
+        <a class="btn btn-primary btn-sm" [href]="whatsappUrl()" target="_blank" rel="noopener noreferrer">
+            Enviar pelo WhatsApp
+        </a>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="copy()">Copiar link</button>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="close()">Fechar</button>
+    </div>
+    @if (copied() === 'yes') {
+    <p class="muted" role="status">Link copiado.</p>
+    } @else if (copied() === 'no') {
+    <p class="muted" role="status">Não foi possível copiar. Selecione o link e copie manualmente.</p>
+    }
+    } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @let emailInvalid = form.controls.email.touched && form.controls.email.invalid;
+        <div class="field">
+            <label [for]="'email-' + member().id">E-mail de {{ member().fullName }}</label>
+            <input [id]="'email-' + member().id" type="email" formControlName="email" autocomplete="off"
+                inputmode="email" autocapitalize="none" spellcheck="false" [attr.aria-invalid]="emailInvalid" />
+            @if (emailInvalid) {
+            <p class="field-error">Informe um e-mail válido.</p>
+            }
+        </div>
+        @if (errorMessage(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+        }
+        <div class="invite-actions">
+            <button class="btn btn-primary btn-sm" type="submit" [disabled]="submitting()">
+                {{ submitting() ? 'Gerando…' : 'Gerar convite' }}
+            </button>
+            <button class="btn btn-secondary btn-sm" type="button" (click)="close()">Cancelar</button>
+        </div>
+    </form>
+    }
+</section>
+}

@@ -8,6 +8,7 @@ interface NavItem {
   label: string;
   icon: string;
   path: string | null; // null = ainda não disponível
+  managerOnly?: boolean; // NOVO
 }
 
 @Component({
@@ -32,11 +33,17 @@ export class MainLayout {
 
   protected readonly navItems: NavItem[] = [
     { label: 'Início', icon: '🏠', path: 'dashboard' },
-    { label: 'Membros', icon: '👥', path: 'members' }, // NOVO
-    { label: 'Cobranças', icon: '💰', path: null },
-    { label: 'Eventos', icon: '⚽', path: null },
-    { label: 'Relatórios', icon: '📊', path: null },
+    { label: 'Membros', icon: '👥', path: 'members' },
+    { label: 'Plano', icon: '📋', path: 'plan' },
+    { label: 'Cobranças', icon: '💰', path: 'billing' },
+    { label: 'Eventos', icon: '⚽', path: 'events', managerOnly: true },
+    { label: 'Relatórios', icon: '📊', path: null }, // continua "Em breve"
   ];
+
+  /** Itens que a pessoa pode usar; os de gestor somem para o membro comum. */ // NOVO
+  protected readonly visibleItems = computed(() => // NOVO
+    this.navItems.filter((item) => !item.managerOnly || this.session()?.role === 'MANAGER'), // NOVO
+  ); // NOVO
 
   protected skipToContent(event: Event): void {
     event.preventDefault();

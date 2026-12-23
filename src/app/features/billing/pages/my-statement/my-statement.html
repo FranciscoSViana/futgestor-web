@@ -1,0 +1,75 @@
+<p><a [routerLink]="['..']">← Cobranças</a></p>
+<h1 class="page-title">Meu extrato</h1>
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (notLinked()) {
+<p class="alert" role="alert">Seu usuário ainda não está vinculado a um cadastro de membro. Peça ao gestor para enviar
+    um convite.</p>
+} @else if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+} @else if (statement(); as data) {
+<dl class="summary" aria-label="Resumo do extrato">
+    <div>
+        <dt>Cobrado</dt>
+        <dd>{{ money(data.totalCharged) }}</dd>
+    </div>
+    <div>
+        <dt>Pago</dt>
+        <dd>{{ money(data.totalPaid) }}</dd>
+    </div>
+    <div>
+        <dt>Em aberto</dt>
+        <dd>{{ money(data.totalOutstanding) }}</dd>
+    </div>
+    <div>
+        <dt>Crédito</dt>
+        <dd>{{ money(data.creditBalance) }}</dd>
+    </div>
+</dl>
+
+<h2>Cobranças</h2>
+@if (data.charges.length === 0) {
+<p class="muted">Nenhuma cobrança.</p>
+} @else {
+<ul class="rows" aria-label="Minhas cobranças">
+    @for (charge of data.charges; track charge.id) {
+    <li class="card row">
+        <div class="row-head">
+            <strong>{{ monthLabel(charge.month) }}{{ charge.adjustment ? ' (ajuste)' : '' }}</strong>
+            <span class="badge" [attr.data-status]="badge(charge.status)">{{ statusLabel(charge.status) }}</span>
+        </div>
+        <p class="row-meta">
+            Total {{ money(charge.total) }} · pago {{ money(charge.paidAmount) }} ·
+            em aberto {{ money(charge.outstanding) }} · vence {{ date(charge.dueDate) }}
+        </p>
+    </li>
+    }
+</ul>
+}
+
+<h2>Lançamentos</h2>
+@if (data.entries.length === 0) {
+<p class="muted">Nenhum lançamento.</p>
+} @else {
+<ul class="rows" aria-label="Meus lançamentos">
+    @for (entry of data.entries; track entry.id) {
+    <li class="card row">
+        <div class="row-head">
+            <strong>{{ kindLabel(entry.kind) }}</strong>
+            <span class="amount">{{ money(entry.signedAmount) }}</span>
+        </div>
+        <p class="row-meta">
+            {{ date(entry.occurredOn) }}
+            @if (entry.method) {
+            · {{ methodLabel(entry.method) }}
+            }
+            @if (entry.note) {
+            · {{ entry.note }}
+            }
+        </p>
+    </li>
+    }
+</ul>
+}
+}

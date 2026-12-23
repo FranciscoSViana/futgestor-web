@@ -1,0 +1,166 @@
+<p><a [routerLink]="['..']">← Cobranças</a></p>
+<h1 class="page-title">Extrato: {{ memberName() }}</h1>
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+<p class="muted" role="status">{{ message }}</p>
+}
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (statement(); as data) {
+<div class="actions"> <!-- NOVO -->
+    <button class="btn btn-secondary btn-sm" type="button" [disabled]="exporting()"
+        (click)="exportStatement('csv')">Exportar CSV</button>
+    <button class="btn btn-secondary btn-sm" type="button" [disabled]="exporting()"
+        (click)="exportStatement('pdf')">Exportar PDF</button>
+</div>
+<dl class="summary" aria-label="Resumo do extrato">
+    <div>
+        <dt>Cobrado</dt>
+        <dd>{{ money(data.totalCharged) }}</dd>
+    </div>
+    <div>
+        <dt>Pago</dt>
+        <dd>{{ money(data.totalPaid) }}</dd>
+    </div>
+    <div>
+        <dt>Em aberto</dt>
+        <dd>{{ money(data.totalOutstanding) }}</dd>
+    </div>
+    <div>
+        <dt>Crédito</dt>
+        <dd>{{ money(data.creditBalance) }}</dd>
+    </div>
+</dl>
+
+<h2>Cobranças</h2>
+@if (data.charges.length === 0) {
+<p class="muted">Nenhuma cobrança.</p>
+} @else {
+<ul class="rows" aria-label="Cobranças do membro">
+    @for (charge of data.charges; track charge.id) {
+    <li class="card row">
+        <div class="row-head">
+            <strong>{{ monthLabel(charge.month) }}{{ charge.adjustment ? ' (ajuste)' : '' }}</strong>
+            <span class="badge" [attr.data-status]="badge(charge.status)">{{ statusLabel(charge.status) }}</span>
+        </div>
+        <p class="row-meta">
+            Total {{ money(charge.total) }} · pago {{ money(charge.paidAmount) }} ·
+            em aberto {{ money(charge.outstanding) }} · vence {{ date(charge.dueDate) }}
+        </p>
+    </li>
+    }
+</ul>
+}
+
+<h2>Lançamentos</h2>
+@if (data.entries.length === 0) {
+<p class="muted">Nenhum lançamento.</p>
+} @else {
+<ul class="rows" aria-label="Lançamentos do membro">
+    @for (entry of data.entries; track entry.id) {
+    <li class="card row">
+        <div class="row-head">
+            <strong>{{ kindLabel(entry.kind) }}</strong>
+            <span class="amount">{{ entryAmount(entry) }}</span>
+        </div>
+        <p class="row-meta">
+            {{ date(entry.occurredOn) }}
+            @if (entry.method) {
+            · {{ methodLabel(entry.method) }}
+            }
+            @if (entry.note) {
+            · {{ entry.note }}
+            }
+        </p>
+
+        @if (reversible().has(entry.id)) {
+        @if (reversing() === entry.id) {
+        <form class="panel" [formGroup]="reverseForm" (ngSubmit)="confirmReverse(entry)">
+            <div class="field">
+                <label [for]="'est-data-' + entry.id">Data do estorno (opcional, padrão hoje)</label>
+                <input [id]="'est-data-' + entry.id" type="date" formControlName="occurredOn" />
+            </div>
+            <div class="field">
+                <label [for]="'est-obs-' + entry.id">Motivo (opcional)</label>
+                <input [id]="'est-obs-' + entry.id" type="text" formControlName="note" maxlength="200"
+                    autocomplete="off" />
+            </div>
+            @if (reverseError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+            }
+            <div class="actions">
+                <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving()">Confirmar estorno</button>
+                <button class="btn btn-secondary btn-sm" type="button" (click)="closeReverse()">Cancelar</button>
+            </div>
+        </form>
+        } @else {
+        <div class="actions">
+            <button class="btn btn-secondary btn-sm" type="button" (click)="openReverse(entry)">Estornar</button>
+        </div>
+        }
+        }
+    </li>
+    }
+</ul>
+}
+
+@if (formError(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+
+<form class="card block" [formGroup]="creditForm" (ngSubmit)="addCredit()" novalidate>
+    <h2>Registrar crédito avulso</h2>
+    <p class="muted hint">Valor recebido sem cobrança específica; fica como crédito do membro.</p>
+    <div class="field">
+        <label for="cr-valor">Valor (R$)</label>
+        <input id="cr-valor" type="text" inputmode="decimal" formControlName="amount" autocomplete="off" />
+    </div>
+    <div class="field">
+        <label for="cr-data">Data</label>
+        <input id="cr-data" type="date" formControlName="occurredOn" />
+    </div>
+    <div class="field">
+        <label for="cr-forma">Forma</label>
+        <select id="cr-forma" formControlName="method">
+            @for (method of methods; track method.value) {
+            <option [value]="method.value">{{ method.label }}</option>
+            }
+        </select>
+    </div>
+    <div class="field">
+        <label for="cr-obs">Observação (opcional)</label>
+        <input id="cr-obs" type="text" formControlName="note" maxlength="200" autocomplete="off" />
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="saving()">Registrar crédito</button>
+</form>
+
+<form class="card block" [formGroup]="openingForm" (ngSubmit)="setOpening()" novalidate>
+    <h2>Saldo inicial</h2>
+    <p class="muted hint">Dívida ou crédito que o membro já tinha na data de corte do grupo (dia 1 de um mês). Fica
+        registrado no razão e não pode ser apagado.</p>
+    <div class="field">
+        <label for="si-tipo">Tipo</label>
+        <select id="si-tipo" formControlName="type">
+            <option value="DEBT">Dívida (o membro deve)</option>
+            <option value="CREDIT">Crédito (o membro tem a receber)</option>
+        </select>
+    </div>
+    <div class="field">
+        <label for="si-valor">Valor (R$)</label>
+        <input id="si-valor" type="text" inputmode="decimal" formControlName="amount" autocomplete="off" />
+    </div>
+    <div class="field">
+        <label for="si-corte">Data de corte</label>
+        <input id="si-corte" type="date" formControlName="cutoffDate" />
+    </div>
+    <div class="field">
+        <label for="si-obs">Observação (opcional)</label>
+        <input id="si-obs" type="text" formControlName="note" maxlength="120" autocomplete="off" />
+    </div>
+    <button class="btn btn-primary" type="submit" [disabled]="saving()">Registrar saldo inicial</button>
+</form>
+}

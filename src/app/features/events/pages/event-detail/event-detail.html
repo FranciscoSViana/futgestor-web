@@ -1,0 +1,150 @@
+<p><a [routerLink]="['..']">← Eventos</a></p>
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+} @else if (event(); as ev) {
+<header class="head">
+    <h1 class="page-title">{{ ev.title }}</h1>
+    <span class="badge" data-status="ACTIVE">{{ typeLabel(ev.type) }}</span>
+</header>
+
+@if (editing()) {
+<section class="card block" aria-label="Editar evento">
+    <h2>Editar evento</h2>
+    <app-event-form [event]="ev" [saving]="savingEvent()" [serverError]="eventError()" (save)="saveEvent($event)"
+        (cancel)="cancelEdit()" />
+</section>
+} @else {
+<section class="card block" aria-label="Dados do evento">
+    <dl class="data">
+        <div>
+            <dt>Data</dt>
+            <dd>{{ date(ev.date) }}</dd>
+        </div>
+        <div>
+            <dt>Custo total</dt>
+            <dd>{{ ev.totalCost > 0 ? money(ev.totalCost) : 'não informado' }}</dd>
+        </div>
+        @if (ev.location) {
+        <div>
+            <dt>Local</dt>
+            <dd>{{ ev.location }}</dd>
+        </div>
+        }
+        @if (ev.notes) {
+        <div>
+            <dt>Observações</dt>
+            <dd>{{ ev.notes }}</dd>
+        </div>
+        }
+    </dl>
+    <button class="btn btn-secondary btn-sm" type="button" (click)="startEdit()">Editar dados</button>
+</section>
+}
+
+<section class="card block" aria-label="Participantes">
+    <h2>Participantes</h2>
+    <p class="muted">
+        Marque quem participa. O peso define a parte de cada um: 1 = parte normal, 2 = paga o dobro, 0 = isento.
+    </p>
+
+    <div class="actions">
+        <button class="btn btn-secondary btn-sm" type="button" (click)="selectAllActive()">Marcar todos os
+            ativos</button>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="clearAll()">Limpar</button>
+    </div>
+
+    @if (rows().length === 0) {
+    <p class="muted">Nenhum membro cadastrado.</p>
+    } @else {
+    <ul class="people" aria-label="Membros do grupo">
+        @for (row of rows(); track row.memberId) {
+        <li class="person">
+            <label class="person-check">
+                <input type="checkbox" [checked]="row.included" (change)="toggle(row.memberId, $event)" />
+                <span>{{ row.name }}@if (row.inactive) { <small class="muted"> (inativo)</small> }</span>
+            </label>
+            <span class="person-weight">
+                <label [for]="'peso-' + row.memberId">Peso</label>
+                <input [id]="'peso-' + row.memberId" type="text" inputmode="decimal" autocomplete="off"
+                    [value]="row.weight" [disabled]="!row.included" (input)="setWeight(row.memberId, $event)" />
+            </span>
+        </li>
+        }
+    </ul>
+    }
+
+    @if (participantsError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+    }
+    @if (participantsSaved()) {
+    <p class="muted" role="status">Participantes salvos.</p>
+    }
+    <div class="actions">
+        <button class="btn btn-primary" type="button" [disabled]="savingParticipants() || !dirty()"
+            (click)="saveParticipants()">
+            {{ savingParticipants() ? 'Salvando…' : 'Salvar participantes (' + includedCount() + ')' }}
+        </button>
+    </div>
+</section>
+
+<section class="card block" aria-label="Rateio">
+    <h2>Rateio</h2>
+    @if (dirty()) {
+    <p class="muted" role="status">Salve os participantes antes de calcular o rateio.</p>
+    }
+    <div class="actions">
+        <button class="btn btn-secondary" type="button" [disabled]="dirty() || loadingSplit()" (click)="previewSplit()">
+            {{ loadingSplit() ? 'Calculando…' : 'Ver rateio' }}
+        </button>
+    </div>
+
+    @if (splitError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    @if (split(); as sp) {
+    <ul class="shares" aria-label="Rateio por participante">
+        @for (share of sp.shares; track share.memberId) {
+        <li>
+            <span>{{ share.memberName }} <small class="muted">peso {{ weightLabel(share.weight) }}</small></span>
+            <strong>{{ money(share.amount) }}</strong>
+        </li>
+        }
+    </ul>
+    <p class="muted">
+        Total rateado {{ money(splitTotal()) }} de {{ money(sp.totalCost) }}. Quem tem peso 0 não aparece.
+    </p>
+
+    @if (billed(); as result) {
+    <p class="muted" role="status">
+        {{ result.chargesCreated }} cobranças geradas, {{ money(result.totalCharged) }} no total, no mês
+        {{ monthLabel(ev.date.slice(0, 7)) }}.
+        <a [routerLink]="['/g', slug(), 'billing']">Ver cobranças</a>
+    </p>
+    } @else if (confirmingBill()) {
+    <div class="panel" role="alertdialog" aria-label="Confirmar geração das cobranças">
+        <p>
+            Vai criar uma cobrança para cada pessoa acima, no mês {{ monthLabel(ev.date.slice(0, 7)) }}.
+            Para desfazer é preciso cancelar cada cobrança, uma a uma.
+        </p>
+        @if (billError(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+        }
+        <div class="actions">
+            <button class="btn btn-primary" type="button" [disabled]="billing()" (click)="bill()">
+                {{ billing() ? 'Gerando…' : 'Confirmar geração' }}
+            </button>
+            <button class="btn btn-secondary" type="button" (click)="cancelBill()">Cancelar</button>
+        </div>
+    </div>
+    } @else {
+    <div class="actions">
+        <button class="btn btn-primary" type="button" (click)="askBill()">Gerar cobranças</button>
+    </div>
+    }
+    }
+</section>
+}

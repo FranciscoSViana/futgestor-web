@@ -1,0 +1,10 @@
+<nav class="tabs" aria-label="Seções do plano">
+    @for (tab of tabs; track tab.path) {
+    <a class="tab" [routerLink]="tab.path" routerLinkActive="is-active" [routerLinkActiveOptions]="{ exact: tab.exact }"
+        ariaCurrentWhenActive="page">
+        {{ tab.label }}
+    </a>
+    }
+</nav>
+
+<router-outlet />

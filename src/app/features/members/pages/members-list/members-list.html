@@ -25,6 +25,10 @@
 <p class="alert" role="alert">{{ message }}</p>
 }
 
+@if (linkedNotice(); as notice) { <!-- NOVO -->
+<p class="notice" role="status">{{ notice }}</p> <!-- NOVO -->
+} <!-- NOVO -->
+
 @if (loading()) {
 <p class="muted" role="status">Carregando membros…</p>
 } @else if (errorMessage(); as message) {
@@ -73,6 +77,22 @@
                 {{ option.label }}
             </button>
             }
+            }
+            @if (!member.hasLogin && member.status !== 'INACTIVE') {
+            @if (linkPendingId() === member.id) { <!-- NOVO -->
+            <button class="btn btn-primary btn-sm" type="button" [disabled]="busyId() === member.id"
+                (click)="requestLinkMe(member)"> <!-- NOVO -->
+                Confirmar: este cadastro sou eu <!-- NOVO -->
+            </button> <!-- NOVO -->
+            <button class="btn btn-secondary btn-sm" type="button" (click)="cancelLinkMe()">Cancelar</button>
+            <!-- NOVO -->
+            } @else { <!-- NOVO -->
+            <button class="btn btn-secondary btn-sm" type="button" [disabled]="busyId() === member.id"
+                (click)="requestLinkMe(member)"> <!-- NOVO -->
+                Este cadastro sou eu <!-- NOVO -->
+            </button> <!-- NOVO -->
+            } <!-- NOVO -->
+            <app-member-invite [member]="member" />
             }
         </div>
         }

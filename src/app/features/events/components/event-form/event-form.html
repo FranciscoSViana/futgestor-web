@@ -1,0 +1,47 @@
+<form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+        <label for="ev-tipo">Tipo</label>
+        <select id="ev-tipo" formControlName="type">
+            @for (item of types; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+            }
+        </select>
+    </div>
+
+    <div class="field">
+        <label for="ev-titulo">Título</label>
+        <input id="ev-titulo" type="text" formControlName="title" maxlength="80" autocomplete="off" />
+    </div>
+
+    <div class="field">
+        <label for="ev-data">Data</label>
+        <input id="ev-data" type="date" formControlName="date" />
+    </div>
+
+    <div class="field">
+        <label for="ev-custo">Custo total (R$)</label>
+        <input id="ev-custo" type="text" inputmode="decimal" formControlName="cost" autocomplete="off"
+            placeholder="Ex.: 450,00" />
+        <p class="muted hint">Pode ficar em branco por enquanto, mas é preciso informar para ratear.</p>
+    </div>
+
+    <div class="field">
+        <label for="ev-local">Local (opcional)</label>
+        <input id="ev-local" type="text" formControlName="location" maxlength="120" autocomplete="off" />
+    </div>
+
+    <div class="field">
+        <label for="ev-obs">Observações (opcional)</label>
+        <textarea id="ev-obs" rows="3" formControlName="notes" maxlength="500"></textarea>
+    </div>
+
+    @if (invalid() ?? serverError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+    }
+
+    <div class="actions">
+        <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvando…' : submitLabel()
+            }}</button>
+        <button class="btn btn-secondary" type="button" (click)="cancel.emit()">Cancelar</button>
+    </div>
+</form>

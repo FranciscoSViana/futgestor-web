@@ -7,6 +7,8 @@ import { Member } from '../../../../core/models/member';
 import { GroupSessionService } from '../../../../core/services/group-session.service';
 import { SharedModule } from '../../../../shared/shared-module';
 import { MembersList } from './members-list';
+import { ReactiveFormsModule } from '@angular/forms';
+import { MemberInvite } from '../../components/member-invite/member-invite';
 
 const member = (over: Partial<Member>): Member => ({
   id: 'm1',
@@ -32,8 +34,8 @@ describe('MembersList', () => {
 
   function setup(manager: boolean) {
     TestBed.configureTestingModule({
-      imports: [SharedModule, RouterModule.forRoot([])],
-      declarations: [MembersList],
+      imports: [SharedModule, ReactiveFormsModule, RouterModule.forRoot([])],
+      declarations: [MembersList, MemberInvite],
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),
@@ -120,4 +122,62 @@ describe('MembersList', () => {
     fixture.detectChanges();
     expect(el.querySelector('[role="alert"]')?.textContent).toContain('Operação não permitida.');
   });
+
+  it('offers the app invitation only to managers, for members without login who are not inactive', () => {
+    const { el } = setup(true);
+    // filtro padrão "Ativos": Ana e Álvaro (sem login)
+    expect(el.querySelectorAll('app-member-invite').length).toBe(2);
+  });
+
+  it('hides the invitation button from ordinary members', () => {
+    const { el } = setup(false);
+    expect(el.querySelectorAll('app-member-invite').length).toBe(0);
+  });
+
+  const clickAction = (el: HTMLElement, label: string) => // NOVO
+    Array.from(el.querySelectorAll<HTMLButtonElement>('.member-actions button')) // NOVO
+      .find((button) => button.textContent?.trim() === label)! // NOVO
+      .click(); // NOVO
+
+  it('"Este cadastro sou eu" pede confirmação e vincula a conta do gestor', () => { // NOVO
+    const { fixture, el } = setup(true); // NOVO
+    clickAction(el, 'Este cadastro sou eu'); // NOVO
+    fixture.detectChanges(); // NOVO
+    http.expectNone((req) => req.url.endsWith('/link-me')); // NOVO
+
+    clickAction(el, 'Confirmar: este cadastro sou eu'); // NOVO
+    const req = http.expectOne((r) => r.method === 'POST' && r.url.endsWith('/link-me')); // NOVO
+    req.flush(member({ id: 'm2', fullName: 'Álvaro Lima', hasLogin: true })); // NOVO
+    fixture.detectChanges(); // NOVO
+    expect(el.querySelector('[role="status"]')?.textContent).toContain('Álvaro Lima'); // NOVO
+    expect(el.querySelectorAll('app-member-invite').length).toBe(1); // NOVO
+  }); // NOVO
+
+  it('mostra o motivo quando a conta já está vinculada a outro cadastro', () => { // NOVO
+    const { fixture, el } = setup(true); // NOVO
+    clickAction(el, 'Este cadastro sou eu'); // NOVO
+    fixture.detectChanges(); // NOVO
+    clickAction(el, 'Confirmar: este cadastro sou eu'); // NOVO
+    http.expectOne((r) => r.url.endsWith('/link-me')).flush( // NOVO
+      { detail: 'Sua conta já está vinculada a outro cadastro neste grupo.', code: 'ACCOUNT_ALREADY_LINKED' }, // NOVO
+      { status: 409, statusText: 'Conflict' }, // NOVO
+    ); // NOVO
+    fixture.detectChanges(); // NOVO
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('já está vinculada'); // NOVO
+  }); // NOVO
+
+  it('cancelar a confirmação não chama a API', () => { // NOVO
+    const { fixture, el } = setup(true); // NOVO
+    clickAction(el, 'Este cadastro sou eu'); // NOVO
+    fixture.detectChanges(); // NOVO
+    clickAction(el, 'Cancelar'); // NOVO
+    fixture.detectChanges(); // NOVO
+    http.expectNone((req) => req.url.endsWith('/link-me')); // NOVO
+    expect(el.textContent).toContain('Este cadastro sou eu'); // NOVO
+  }); // NOVO
+
+  it('membro comum não vê o botão de vincular', () => { // NOVO
+    const { el } = setup(false); // NOVO
+    expect(el.textContent).not.toContain('Este cadastro sou eu'); // NOVO
+  }); // NOVO
 });

@@ -1,0 +1,232 @@
+<h1 class="page-title">Cobranças</h1>
+
+<div class="toolbar">
+    <div class="field month-field">
+        <label for="mes-cobranca">Mês</label>
+        <input id="mes-cobranca" #monthInput type="month" [value]="month()" (change)="setMonth(monthInput.value)" />
+    </div>
+    @if (isManager()) {
+    <div class="toolbar-actions">
+        <button class="btn btn-primary btn-sm" type="button" [disabled]="saving()" (click)="generate()">Gerar
+            cobranças</button>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="openMonthPanel('regenerate')">Recalcular
+            mês</button>
+        @if (closed()) {
+        <button class="btn btn-secondary btn-sm" type="button" (click)="openMonthPanel('reopen')">Reabrir mês</button>
+        } @else {
+        <button class="btn btn-secondary btn-sm" type="button" (click)="openMonthPanel('close')">Fechar mês</button>
+        }
+        <button class="btn btn-secondary btn-sm" type="button" (click)="openMonthPanel('dueDay')">Vencimento
+            padrão</button>
+    </div>
+    <div class="toolbar-actions"> <!-- NOVO -->
+        <button class="btn btn-secondary btn-sm" type="button" [disabled]="exporting()"
+            (click)="exportMonth('csv')">Exportar CSV</button>
+        <button class="btn btn-secondary btn-sm" type="button" [disabled]="exporting()"
+            (click)="exportMonth('pdf')">Exportar PDF</button>
+        <a class="btn btn-secondary btn-sm" routerLink="opening-balances">Importar saldo inicial</a>
+    </div>
+    }
+</div>
+
+@if (closed()) {
+<p class="banner" role="status">Mês {{ monthLabel(month()) }} fechado: o back pode recusar alterações até que seja
+    reaberto.</p>
+}
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+<p class="muted" role="status">{{ message }}</p>
+}
+
+@if (isManager() && monthPanel(); as kind) {
+<form class="panel block" (submit)="$event.preventDefault(); submitMonthPanel()">
+    @switch (kind) {
+    @case ('regenerate') {
+    <p class="muted">Recalcula as cobranças do mês com os valores e regras atuais. Quem já pagou a mais ou a menos pode
+        receber um ajuste.</p>
+    <div [formGroup]="regenerateForm" class="inner">
+        <label class="check">
+            <input type="checkbox" formControlName="chargeDifference" />
+            <span>Cobrar a diferença de quem já pagou</span>
+        </label>
+        <div class="field">
+            <label for="venc-ajuste">Vencimento dos ajustes (opcional)</label>
+            <input id="venc-ajuste" type="date" formControlName="adjustmentDueDate" />
+        </div>
+    </div>
+    }
+    @case ('close') {
+    <div [formGroup]="reasonForm" class="inner">
+        <div class="field">
+            <label for="motivo-fecha">Observação (opcional)</label>
+            <input id="motivo-fecha" type="text" formControlName="reason" maxlength="200" autocomplete="off" />
+        </div>
+    </div>
+    }
+    @case ('reopen') {
+    <div [formGroup]="reasonForm" class="inner">
+        <div class="field">
+            <label for="motivo-reabre">Motivo da reabertura</label>
+            <input id="motivo-reabre" type="text" formControlName="reason" minlength="5" maxlength="200"
+                autocomplete="off" />
+        </div>
+    </div>
+    }
+    @default {
+    <div [formGroup]="dueDayForm" class="inner">
+        <div class="field">
+            <label for="dia-venc">Dia de vencimento (1 a 28)</label>
+            <input id="dia-venc" type="number" min="1" max="28" inputmode="numeric" formControlName="dueDay" />
+        </div>
+    </div>
+    }
+    }
+    @if (panelError(); as message) {
+    <p class="form-error" role="alert">{{ message }}</p>
+    }
+    <div class="actions">
+        <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving()">Confirmar</button>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="monthPanel.set(null)">Cancelar</button>
+    </div>
+</form>
+}
+
+@if (notLinked()) {
+<p class="alert" role="alert">Seu usuário ainda não está vinculado a um cadastro de membro. Peça ao gestor para enviar
+    um convite.</p>
+} @else if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else {
+<dl class="summary" aria-label="Resumo do mês">
+    <div>
+        <dt>Cobrado</dt>
+        <dd>{{ money(totals().total) }}</dd>
+    </div>
+    <div>
+        <dt>Pago</dt>
+        <dd>{{ money(totals().paid) }}</dd>
+    </div>
+    <div>
+        <dt>Em aberto</dt>
+        <dd>{{ money(totals().outstanding) }}</dd>
+    </div>
+</dl>
+
+@if (visible().length === 0 && !error()) {
+<p class="muted" role="status">Nenhuma cobrança em {{ monthLabel(month()) }}.</p>
+} @else {
+<ul class="items" aria-label="Cobranças do mês">
+    @for (charge of visible(); track charge.id) {
+    <li class="card item" [class.is-inactive]="charge.status === 'CANCELLED'">
+        <div class="item-head">
+            <h2 class="item-name">{{ nameOf(charge.memberId) }}</h2>
+            @if (charge.adjustsChargeId) {
+            <span class="badge">Ajuste</span>
+            }
+            <span class="badge" [attr.data-status]="badge(charge.status)">{{ statusLabel(charge.status) }}</span>
+        </div>
+
+        <ul class="lines" aria-label="Itens da cobrança">
+            @for (line of charge.lines; track $index) {
+            <li><span>{{ line.description }}</span> <span>{{ money(line.amount) }}</span></li>
+            }
+        </ul>
+
+        <p class="item-meta">
+            Total <strong>{{ money(charge.total) }}</strong> · pago {{ money(charge.paidAmount) }} ·
+            em aberto <strong>{{ money(charge.outstanding) }}</strong> · vence {{ date(charge.dueDate) }}
+        </p>
+
+        @if (!isManager()) { <!-- NOVO -->
+        <div class="toolbar-actions">
+            <a class="btn btn-secondary btn-sm" routerLink="me">Meu extrato</a>
+        </div>
+        }
+
+        @if (isManager()) {
+        <div class="actions">
+            @if (canPay(charge)) {
+            <button class="btn btn-primary btn-sm" type="button" (click)="openChargePanel(charge, 'pay')">Registrar
+                pagamento</button>
+            }
+            @if (charge.status !== 'CANCELLED') {
+            <button class="btn btn-secondary btn-sm" type="button" (click)="openChargePanel(charge, 'setting')">Ajustar
+                mês</button>
+            <button class="btn btn-secondary btn-sm" type="button"
+                (click)="openChargePanel(charge, 'cancel')">Cancelar</button>
+            }
+            <a class="btn btn-secondary btn-sm" [routerLink]="['statement', charge.memberId]">Extrato</a>
+        </div>
+
+        @if (chargePanel()?.id === charge.id) {
+        <form class="panel" (submit)="$event.preventDefault(); submitChargePanel(charge)">
+            @if (isChargePanel(charge, 'pay')) {
+            <div class="inner" [formGroup]="payForm">
+                <div class="field">
+                    <label [for]="'valor-' + charge.id">Valor pago (R$)</label>
+                    <input [id]="'valor-' + charge.id" type="text" inputmode="decimal" formControlName="amount"
+                        autocomplete="off" />
+                </div>
+                <div class="field">
+                    <label [for]="'data-' + charge.id">Data do pagamento</label>
+                    <input [id]="'data-' + charge.id" type="date" formControlName="occurredOn" />
+                </div>
+                <div class="field">
+                    <label [for]="'forma-' + charge.id">Forma</label>
+                    <select [id]="'forma-' + charge.id" formControlName="method">
+                        @for (method of methods; track method.value) {
+                        <option [value]="method.value">{{ method.label }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label [for]="'obs-' + charge.id">Observação (opcional)</label>
+                    <input [id]="'obs-' + charge.id" type="text" formControlName="note" maxlength="200"
+                        autocomplete="off" />
+                </div>
+                <p class="muted hint">Valor acima do em aberto vira crédito do membro.</p>
+            </div>
+            } @else if (isChargePanel(charge, 'setting')) {
+            <div class="inner" [formGroup]="settingForm">
+                <div class="field">
+                    <label [for]="'trat-' + charge.id">Tratamento neste mês</label>
+                    <select [id]="'trat-' + charge.id" formControlName="treatment">
+                        @for (treatment of treatments; track treatment.value) {
+                        <option [value]="treatment.value">{{ treatment.label }}</option>
+                        }
+                    </select>
+                </div>
+                <div class="field">
+                    <label [for]="'vdia-' + charge.id">Dia de vencimento (opcional)</label>
+                    <input [id]="'vdia-' + charge.id" type="number" min="1" max="28" formControlName="dueDay" />
+                </div>
+                <div class="field">
+                    <label [for]="'dias-' + charge.id">Dias cobrados, se proporcional (opcional)</label>
+                    <input [id]="'dias-' + charge.id" type="number" min="1" max="31" formControlName="billableDays" />
+                </div>
+            </div>
+            } @else {
+            <p>Cancelar esta cobrança de {{ money(charge.total) }}? Pagamentos já registrados continuam no extrato.</p>
+            }
+            @if (panelError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+            }
+            <div class="actions">
+                <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving()">
+                    {{ isChargePanel(charge, 'cancel') ? 'Sim, cancelar' : 'Confirmar' }}
+                </button>
+                <button class="btn btn-secondary btn-sm" type="button" (click)="closeChargePanel()">
+                    {{ isChargePanel(charge, 'cancel') ? 'Não' : 'Fechar' }}
+                </button>
+            </div>
+        </form>
+        }
+        }
+    </li>
+    }
+</ul>
+}
+}

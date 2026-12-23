@@ -1,0 +1,17 @@
+.form {
+    display: grid;
+    gap: 0.25rem;
+    max-width: 40rem;
+}
+
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+textarea {
+    width: 100%;
+    font: inherit;
+}

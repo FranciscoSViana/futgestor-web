@@ -1,0 +1,97 @@
+<h1 class="page-title">Isenções da mensalidade</h1>
+<p class="muted">Membros que, por um período, não pagam a mensalidade. Vale do mês inicial até o mês final, ou sem data
+    de término.</p>
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (isManager()) {
+<form class="card block" [formGroup]="grantForm" (ngSubmit)="grant()" novalidate>
+    <h2>Nova isenção</h2>
+
+    @let memberInvalid = grantForm.controls.memberId.touched && grantForm.controls.memberId.invalid;
+    <div class="field">
+        <label for="is-membro">Membro</label>
+        <select id="is-membro" formControlName="memberId" [attr.aria-invalid]="memberInvalid">
+            <option value="">Escolha…</option>
+            @for (member of selectable(); track member.id) {
+            <option [value]="member.id">{{ member.fullName }}</option>
+            }
+        </select>
+        @if (memberInvalid) {
+        <p class="field-error">Escolha o membro.</p>
+        }
+    </div>
+
+    @let fromInvalid = grantForm.controls.from.touched && grantForm.controls.from.invalid;
+    <div class="field">
+        <label for="is-de">A partir de</label>
+        <input id="is-de" type="month" formControlName="from" [attr.aria-invalid]="fromInvalid" />
+        @if (fromInvalid) {
+        <p class="field-error">Informe o mês inicial.</p>
+        }
+    </div>
+
+    <div class="field">
+        <label for="is-ate">Até (opcional)</label>
+        <input id="is-ate" type="month" formControlName="until" />
+    </div>
+
+    <div class="field">
+        <label for="is-motivo">Motivo (opcional)</label>
+        <input id="is-motivo" type="text" formControlName="reason" maxlength="200" autocomplete="off" />
+    </div>
+
+    <button class="btn btn-primary" type="submit" [disabled]="saving()">{{ saving() ? 'Salvando…' : 'Conceder isenção'
+        }}</button>
+</form>
+}
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (items().length === 0 && !error()) {
+<p class="muted" role="status">Nenhuma isenção cadastrada.</p>
+} @else {
+<ul class="items" aria-label="Lista de isenções">
+    @for (item of items(); track item.id) {
+    <li class="card item">
+        <div class="item-head">
+            <h2 class="item-name">{{ nameOf(item.memberId) }}</h2>
+            <span class="badge" [attr.data-status]="item.activeNow ? 'ACTIVE' : 'INACTIVE'">
+                {{ item.activeNow ? 'Vigente' : 'Fora do período' }}
+            </span>
+        </div>
+        <p class="item-meta">
+            De {{ month(item.from) }}
+            {{ item.until ? 'até ' + month(item.until) : 'sem data de término' }}
+        </p>
+        @if (item.reason) {
+        <p class="item-meta"><em>{{ item.reason }}</em></p>
+        }
+
+        @if (isManager() && !item.until) {
+        @if (ending() === item.id) {
+        <form class="panel" [formGroup]="endForm" (ngSubmit)="confirmEnd(item)">
+            <div class="field">
+                <label [for]="'ate-' + item.id">Último mês da isenção</label>
+                <input [id]="'ate-' + item.id" type="month" formControlName="until" />
+            </div>
+            @if (endError(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+            }
+            <div class="item-actions">
+                <button class="btn btn-primary btn-sm" type="submit" [disabled]="saving()">Confirmar</button>
+                <button class="btn btn-secondary btn-sm" type="button" (click)="closeEnd()">Cancelar</button>
+            </div>
+        </form>
+        } @else {
+        <div class="item-actions">
+            <button class="btn btn-secondary btn-sm" type="button" (click)="openEnd(item)">Encerrar</button>
+        </div>
+        }
+        }
+    </li>
+    }
+</ul>
+}
