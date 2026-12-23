@@ -1,0 +1,257 @@
+:root {
+    --color-primary: #0b6e4f;
+    --color-on-primary: #ffffff;
+    --color-primary-soft: #e3f2ec;
+    --color-bg: #f4f7f5;
+    --color-surface: #ffffff;
+    --color-text: #17211c;
+    --color-muted: #4f5f58;
+    --color-border: #d5dfda;
+    --color-danger: #b3261e;
+    --radius: 0.75rem;
+    color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html {
+    -webkit-text-size-adjust: 100%;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    background: var(--color-bg);
+    color: var(--color-text);
+    line-height: 1.5;
+}
+
+:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+
+.page-title {
+    margin: 0 0 1rem;
+    font-size: 1.5rem;
+}
+
+.card {
+    padding: 1rem;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+
+    h2 {
+        margin: 0 0 0.5rem;
+        font-size: 1.125rem;
+    }
+
+    p {
+        margin: 0;
+    }
+}
+
+// Telas de visitante (login, sem acesso): cartão centralizado
+.screen {
+    min-height: 100dvh;
+    display: grid;
+    place-items: center;
+    padding: 1rem;
+}
+
+.screen-card {
+    width: min(100%, 24rem);
+
+    h1 {
+        margin: 0 0 1rem;
+        font-size: 1.375rem;
+    }
+}
+
+// Formulários
+.field {
+    display: grid;
+    gap: 0.25rem;
+    margin-bottom: 1rem;
+
+    label {
+        font-weight: 600;
+        font-size: 0.9375rem;
+    }
+
+    input,
+    select,
+    textarea {
+        min-height: 2.75rem;
+        padding: 0 0.75rem;
+        border: 1px solid #7b8b84;
+        border-radius: 0.5rem;
+        background: var(--color-surface);
+        color: var(--color-text);
+        font: inherit;
+        font-size: 1rem; // 16px evita o zoom automático do iOS
+
+        &[aria-invalid='true'] {
+            border-color: var(--color-danger);
+        }
+    }
+
+    textarea {
+        padding: 0.5rem 0.75rem;
+        resize: vertical;
+    }
+}
+
+.field-error,
+.form-error {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--color-danger);
+}
+
+.form-error {
+    margin-bottom: 1rem;
+}
+
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 2.75rem;
+    padding: 0 1rem;
+    border: 1px solid transparent;
+    border-radius: 0.5rem;
+    font: inherit;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+
+    &:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+    }
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+}
+
+.btn-secondary {
+    background: var(--color-surface);
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+// Botão compacto e perigoso
+.btn-sm {
+    width: auto;
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    font-size: 0.9375rem;
+}
+
+.btn-danger {
+    background: var(--color-danger);
+    color: #ffffff;
+}
+
+// Cabeçalho de página com ação
+.page-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .page-title {
+        margin: 0;
+    }
+}
+
+.muted {
+    color: var(--color-muted);
+}
+
+.alert {
+    margin: 0 0 1rem;
+    padding: 0.75rem 1rem;
+    border: 1px solid var(--color-danger);
+    border-radius: 0.5rem;
+    background: #fdecea;
+    color: #7a1914;
+
+    p {
+        margin: 0 0 0.5rem;
+    }
+}
+
+// Filtros em forma de "pílula"
+.chip {
+    min-height: 2.5rem;
+    padding: 0 0.875rem;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-text);
+    font: inherit;
+    font-size: 0.9375rem;
+    cursor: pointer;
+
+    &[aria-pressed='true'] {
+        border-color: var(--color-primary);
+        background: var(--color-primary-soft);
+        color: var(--color-primary);
+        font-weight: 600;
+    }
+}
+
+.chip-count {
+    margin-left: 0.25rem;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.8;
+}
+
+// Selo de situação (sempre com texto, nunca só cor)
+.badge {
+    padding: 0.125rem 0.625rem;
+    border-radius: 999px;
+    border: 1px solid var(--color-border);
+    background: var(--color-surface);
+    font-size: 0.8125rem;
+    white-space: nowrap;
+
+    &[data-status='ACTIVE'] {
+        border-color: var(--color-primary);
+        color: var(--color-primary);
+    }
+
+    &[data-status='ON_LEAVE'] {
+        border-color: #8a5a00;
+        color: #6b4500;
+    }
+
+    &[data-status='INACTIVE'] {
+        color: var(--color-muted);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+a {
+    color: var(--color-primary);
+}

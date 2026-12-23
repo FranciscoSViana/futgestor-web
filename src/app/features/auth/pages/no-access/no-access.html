@@ -1,17 +1,15 @@
-<main class="screen">
-    <section class="card screen-card" aria-labelledby="titulo-sem-acesso">
-        <h1 id="titulo-sem-acesso">Sem acesso ao grupo</h1>
-        <p>
-            @if (group) {
-            Você não tem vínculo ativo com o grupo <strong>{{ group }}</strong>, ou ele não existe.
-            } @else {
-            Você não tem vínculo ativo com este grupo, ou ele não existe.
-            }
-            Peça um convite ao gestor do grupo.
-        </p>
-        <div class="actions">
-            <a class="btn btn-primary" routerLink="/">Voltar ao início</a>
-            <button class="btn btn-secondary" type="button" (click)="logout()">Sair</button>
-        </div>
-    </section>
-</main>
+<section class="card screen-card" aria-labelledby="titulo-sem-acesso">
+    <h1 id="titulo-sem-acesso">Sem acesso ao grupo</h1>
+    <p>
+        @if (group) {
+        Você não tem vínculo ativo com o grupo <strong>{{ group }}</strong>, ou ele não existe.
+        } @else {
+        Você não tem vínculo ativo com este grupo, ou ele não existe.
+        }
+        Peça um convite ao gestor do grupo.
+    </p>
+    <div class="actions">
+        <a class="btn btn-primary" routerLink="/">Voltar ao início</a>
+        <button class="btn btn-secondary" type="button" (click)="logout()">Sair</button>
+    </div>
+</section>

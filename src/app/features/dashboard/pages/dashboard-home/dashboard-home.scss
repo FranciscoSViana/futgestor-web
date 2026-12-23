@@ -1,0 +1,233 @@
+// Linhas do campo (círculo central e áreas) como textura discreta do cartão principal.
+$pitch: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 220' fill='none' stroke='%23ffffff' stroke-opacity='.14' stroke-width='2'%3E%3Crect x='8' y='8' width='384' height='204' rx='6'/%3E%3Cpath d='M200 8v204'/%3E%3Ccircle cx='200' cy='110' r='38'/%3E%3Crect x='8' y='60' width='60' height='100'/%3E%3Crect x='332' y='60' width='60' height='100'/%3E%3C/svg%3E");
+
+.greeting .today {
+    margin: 0;
+    font-size: 0.875rem;
+
+    &::first-letter {
+        text-transform: uppercase;
+    }
+}
+
+.greeting .page-title {
+    margin-bottom: 1rem;
+}
+
+.skeletons {
+    display: grid;
+    gap: 0.75rem;
+}
+
+.hero-sk {
+    height: 11rem;
+    border-radius: var(--radius-lg);
+}
+
+.row-sk {
+    height: 4rem;
+}
+
+.hero {
+    position: relative;
+    margin-bottom: 1rem;
+    padding: 1.25rem;
+    border-radius: var(--radius-lg);
+    background: $pitch right bottom / cover no-repeat, linear-gradient(135deg, #0f8a60, #064a35);
+    color: #ffffff;
+    box-shadow: var(--shadow-2);
+    overflow: hidden;
+}
+
+.eyebrow {
+    margin: 0;
+    font-size: 0.8125rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    opacity: 0.85;
+}
+
+.big {
+    margin: 0.25rem 0 0.75rem;
+    font-size: 2.25rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+
+    span {
+        font-size: 1rem;
+        font-weight: 500;
+        opacity: 0.8;
+    }
+}
+
+.bar {
+    height: 0.5rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 20%);
+    overflow: hidden;
+
+    span {
+        display: block;
+        height: 100%;
+        border-radius: inherit;
+        background: #d4f23c;
+        transition: width 0.4s ease;
+    }
+}
+
+.hint {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+    opacity: 0.9;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.5rem;
+    margin: 1rem 0 0;
+    padding-top: 0.875rem;
+    border-top: 1px solid rgb(255 255 255 / 22%);
+
+    dt {
+        font-size: 0.75rem;
+        opacity: 0.8;
+    }
+
+    dd {
+        margin: 0;
+        font-size: 1rem;
+        font-weight: 600;
+    }
+}
+
+.grid {
+    display: grid;
+    gap: 1rem;
+}
+
+.panel {
+    margin-bottom: 1rem;
+}
+
+.panel-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    margin-bottom: 0.5rem;
+    padding-bottom: 0.625rem;
+    border-bottom: 1px solid var(--c-line);
+
+    h2 {
+        margin: 0;
+    }
+}
+
+.more {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-decoration: none;
+
+    app-icon {
+        width: 1rem;
+        height: 1rem;
+    }
+}
+
+.list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.625rem 0;
+        border-bottom: 1px solid var(--c-line);
+
+        &:last-child {
+            border-bottom: 0;
+        }
+    }
+}
+
+.who {
+    display: grid;
+    min-width: 0;
+    margin-right: auto;
+    line-height: 1.3;
+    color: inherit;
+    text-decoration: none;
+
+    strong {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    &.link:hover strong {
+        color: var(--c-primary);
+    }
+}
+
+.amount {
+    font-weight: 600;
+}
+
+.empty {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 0;
+    color: var(--c-muted);
+}
+
+.more-count {
+    margin: 0.5rem 0 0;
+    font-size: 0.875rem;
+}
+
+.shortcuts-title {
+    margin: 1.5rem 0 0.75rem;
+    font-size: 1rem;
+    color: var(--c-muted);
+    font-weight: 600;
+}
+
+.shortcuts {
+    display: grid;
+    gap: 0.625rem;
+
+    .card {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        color: var(--c-text);
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    app-icon {
+        color: var(--c-primary);
+    }
+}
+
+@media (min-width: 48rem) {
+    .grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: start;
+    }
+
+    .shortcuts {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .big {
+        font-size: 2.75rem;
+    }
+}

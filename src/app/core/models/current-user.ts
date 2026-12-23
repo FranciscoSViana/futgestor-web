@@ -1,5 +1,8 @@
 export interface Membership {
     groupId: string;
+    /** Slug e nome do grupo (back 9.4). Opcionais enquanto o back antigo não os envia. */ // NOVO
+    groupSlug?: string; // NOVO
+    groupName?: string; // NOVO
     role: string;
 }
 

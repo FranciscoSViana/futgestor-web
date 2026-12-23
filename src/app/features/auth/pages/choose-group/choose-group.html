@@ -1,0 +1,27 @@
+<section class="card screen-card wide" aria-labelledby="titulo-grupos">
+    <h1 id="titulo-grupos">Escolha o grupo</h1>
+    <p class="muted lead">{{ firstName() ? 'Olá, ' + firstName() + '. ' : '' }}Em qual grupo você quer entrar agora?</p>
+
+    @if (groups().length === 0) {
+    <p class="alert" role="alert">Você ainda não participa de nenhum grupo. Peça um convite ao gestor.</p>
+    } @else {
+    <ul class="groups" aria-label="Seus grupos">
+        @for (group of groups(); track group.slug) {
+        <li>
+            <a class="group-card" [routerLink]="['/g', group.slug]">
+                <span class="avatar" aria-hidden="true">{{ group.initial }}</span>
+                <span class="text">
+                    <strong>{{ group.name }}</strong>
+                    <small class="muted">{{ group.role }}</small>
+                </span>
+                <app-icon name="chevron" />
+            </a>
+        </li>
+        }
+    </ul>
+    }
+
+    <button class="btn btn-ghost" type="button" (click)="logout()">
+        <app-icon name="logout" /> Sair
+    </button>
+</section>

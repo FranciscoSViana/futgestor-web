@@ -2,19 +2,33 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { authGuard } from '../../core/guards/auth-guard';
 import { guestGuard } from '../../core/guards/guest-guard';
-import { AcceptInvitation } from './pages/accept-invitation/accept-invitation'; // NOVO
+import { AuthShell } from './auth-shell/auth-shell'; // NOVO
+import { AcceptInvitation } from './pages/accept-invitation/accept-invitation';
+import { ChooseGroup } from './pages/choose-group/choose-group'; // NOVO
 import { Login } from './pages/login/login';
 import { NoAccess } from './pages/no-access/no-access';
 
 const routes: Routes = [
-  { path: 'login', title: 'Entrar - FutGestor', component: Login, canActivate: [guestGuard] },
-  { path: 'convite', title: 'Criar acesso - FutGestor', component: AcceptInvitation }, // NOVO
   {
-    path: 'sem-acesso',
-    title: 'Sem acesso - FutGestor',
-    component: NoAccess,
-    canActivate: [authGuard],
-  },
+    path: '', // NOVO: todas as telas de visitante dentro da moldura
+    component: AuthShell, // NOVO
+    children: [ // NOVO
+      { path: 'login', title: 'Entrar - FutGestor', component: Login, canActivate: [guestGuard] },
+      { path: 'convite', title: 'Criar acesso - FutGestor', component: AcceptInvitation },
+      {
+        path: 'grupos', // NOVO
+        title: 'Escolher grupo - FutGestor', // NOVO
+        component: ChooseGroup, // NOVO
+        canActivate: [authGuard], // NOVO
+      }, // NOVO
+      {
+        path: 'sem-acesso',
+        title: 'Sem acesso - FutGestor',
+        component: NoAccess,
+        canActivate: [authGuard],
+      },
+    ], // NOVO
+  }, // NOVO
 ];
 
 @NgModule({

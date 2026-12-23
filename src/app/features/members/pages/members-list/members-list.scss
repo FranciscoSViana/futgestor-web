@@ -27,7 +27,7 @@
     gap: 0.375rem;
 
     &.is-inactive {
-        background: #f1f3f2;
+        background: var(--color-surface-sunken);
     }
 }
 

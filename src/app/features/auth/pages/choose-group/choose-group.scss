@@ -1,0 +1,56 @@
+.wide {
+    width: min(100%, 30rem);
+}
+
+.lead {
+    margin: 0 0 1.25rem;
+}
+
+.groups {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0 0 1rem;
+    padding: 0;
+    list-style: none;
+}
+
+.group-card {
+    display: flex;
+    align-items: center;
+    gap: 0.875rem;
+    padding: 0.875rem;
+    border: 1px solid var(--c-line);
+    border-radius: var(--radius);
+    background: var(--c-surface-2);
+    color: var(--c-text);
+    text-decoration: none;
+    transition: border-color 0.15s, background-color 0.15s;
+
+    &:hover {
+        border-color: var(--c-primary);
+        background: var(--c-primary-soft);
+    }
+
+    app-icon {
+        margin-left: auto;
+        color: var(--c-muted);
+    }
+}
+
+.avatar {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex: none;
+    border-radius: 0.75rem;
+    background: var(--c-primary);
+    color: var(--c-on-primary);
+    font-size: 1.125rem;
+    font-weight: 700;
+}
+
+.text {
+    display: grid;
+    line-height: 1.3;
+}

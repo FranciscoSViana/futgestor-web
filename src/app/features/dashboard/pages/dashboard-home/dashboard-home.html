@@ -1,9 +1,170 @@
-<h1 class="page-title">Início</h1>
+<header class="greeting">
+    <p class="muted today">{{ todayLabel }}</p>
+    <h1 class="page-title">Olá, {{ firstName() }}</h1>
+</header>
 
-<section class="card" aria-labelledby="titulo-resumo">
-    <h2 id="titulo-resumo">Resumo do grupo</h2>
-    <p>
-        Em construção. Aqui entram a inadimplência, a arrecadação do mês e os próximos eventos,
-        quando as telas de cobranças e relatórios estiverem prontas.
-    </p>
+@if (state() === 'loading') {
+<div class="skeletons" role="status" aria-label="Carregando o início">
+    <span class="skeleton hero-sk"></span>
+    <span class="skeleton row-sk"></span>
+    <span class="skeleton row-sk"></span>
+</div>
+} @else if (state() === 'error') {
+<div class="alert" role="alert">
+    <p>{{ errorMessage() }}</p>
+    <button class="btn btn-secondary btn-sm" type="button" (click)="reload()">Tentar de novo</button>
+</div>
+} @else if (isManager()) {
+<section class="hero" aria-labelledby="hero-titulo">
+    <p class="eyebrow" id="hero-titulo">Mensalidades de {{ monthLabel }}</p>
+    <p class="big num">{{ money(totals().outstanding) }} <span>em aberto</span></p>
+    <div class="bar" role="progressbar" aria-label="Recebido do mês" aria-valuemin="0" aria-valuemax="100"
+        [attr.aria-valuenow]="percentPaid()">
+        <span [style.width.%]="percentPaid()"></span>
+    </div>
+    <p class="hint">{{ percentPaid() }}% recebido · {{ money(totals().paid) }} de {{ money(totals().total) }}</p>
+    <dl class="stats">
+        <div>
+            <dt>Cobrado</dt>
+            <dd class="num">{{ money(totals().total) }}</dd>
+        </div>
+        <div>
+            <dt>Recebido</dt>
+            <dd class="num">{{ money(totals().paid) }}</dd>
+        </div>
+        <div>
+            <dt>Membros ativos</dt>
+            <dd class="num">{{ activeMembers() }}</dd>
+        </div>
+    </dl>
 </section>
+
+<div class="grid">
+    <section class="card panel" aria-labelledby="t-aberto">
+        <div class="panel-head">
+            <h2 id="t-aberto">Em aberto</h2>
+            <a class="more" [routerLink]="['/g', slug(), 'billing']">Ver cobranças <app-icon name="arrow" /></a>
+        </div>
+        @if (pendingTop().length === 0) {
+        <p class="empty">
+            <app-icon name="check" />
+            Nada em aberto em {{ monthLabel }}.
+        </p>
+        } @else {
+        <ul class="list">
+            @for (charge of pendingTop(); track charge.id) {
+            <li>
+                <span class="who">
+                    <strong>{{ nameOf(charge.memberId) }}</strong>
+                    <small class="muted">vence {{ date(charge.dueDate) }}</small>
+                </span>
+                @if (overdue(charge)) {
+                <span class="badge" data-status="ON_LEAVE">Atrasada</span>
+                }
+                <span class="amount num">{{ money(charge.outstanding) }}</span>
+            </li>
+            }
+        </ul>
+        @if (pending().length > pendingTop().length) {
+        <p class="muted more-count">e mais {{ pending().length - pendingTop().length }} em aberto</p>
+        }
+        }
+    </section>
+
+    <section class="card panel" aria-labelledby="t-eventos">
+        <div class="panel-head">
+            <h2 id="t-eventos">Próximos eventos</h2>
+            <a class="more" [routerLink]="['/g', slug(), 'events']">Ver eventos <app-icon name="arrow" /></a>
+        </div>
+        @if (eventsFailed()) {
+        <p class="muted">Não foi possível carregar os eventos.</p>
+        } @else if (upcoming().length === 0) {
+        <p class="empty">
+            <app-icon name="calendar" />
+            Nenhum evento marcado.
+        </p>
+        } @else {
+        <ul class="list">
+            @for (event of upcoming(); track event.id) {
+            <li>
+                <a class="who link" [routerLink]="['/g', slug(), 'events', event.id]">
+                    <strong>{{ event.title }}</strong>
+                    <small class="muted">{{ date(event.date) }} · {{ typeLabel(event.type) }}</small>
+                </a>
+                <span class="amount num">{{ event.totalCost > 0 ? money(event.totalCost) : '' }}</span>
+            </li>
+            }
+        </ul>
+        }
+    </section>
+</div>
+
+<h2 class="shortcuts-title">Atalhos</h2>
+<nav class="shortcuts" aria-label="Atalhos">
+    <a class="card" [routerLink]="['/g', slug(), 'members', 'new']"><app-icon name="users" /> Novo membro</a>
+    <a class="card" [routerLink]="['/g', slug(), 'billing']"><app-icon name="wallet" /> Gerar cobranças</a>
+    <a class="card" [routerLink]="['/g', slug(), 'events']"><app-icon name="calendar" /> Novo evento</a>
+</nav>
+} @else if (notLinked()) {
+<p class="alert" role="alert">Seu usuário ainda não está vinculado a um cadastro de membro. Peça ao gestor para enviar
+    um convite.</p>
+} @else {
+@if (statement(); as data) {
+<section class="hero" aria-labelledby="hero-titulo">
+    <p class="eyebrow" id="hero-titulo">Meu saldo</p>
+    <p class="big num">{{ money(data.totalOutstanding) }} <span>em aberto</span></p>
+    <p class="hint">
+        @if (data.creditBalance > 0) {
+        Você tem {{ money(data.creditBalance) }} de crédito.
+        } @else if (data.totalOutstanding === 0) {
+        Tudo em dia. Obrigado!
+        } @else {
+        Pague com o gestor para quitar.
+        }
+    </p>
+    <dl class="stats">
+        <div>
+            <dt>Cobrado</dt>
+            <dd class="num">{{ money(data.totalCharged) }}</dd>
+        </div>
+        <div>
+            <dt>Pago</dt>
+            <dd class="num">{{ money(data.totalPaid) }}</dd>
+        </div>
+        <div>
+            <dt>Crédito</dt>
+            <dd class="num">{{ money(data.creditBalance) }}</dd>
+        </div>
+    </dl>
+</section>
+
+<section class="card panel" aria-labelledby="t-minhas">
+    <div class="panel-head">
+        <h2 id="t-minhas">Minhas cobranças em aberto</h2>
+        <a class="more" [routerLink]="['/g', slug(), 'billing', 'me']">Meu extrato <app-icon name="arrow" /></a>
+    </div>
+    @if (myPending().length === 0) {
+    <p class="empty">
+        <app-icon name="check" />
+        Nenhuma cobrança em aberto.
+    </p>
+    } @else {
+    <ul class="list">
+        @for (charge of myPending(); track charge.id) {
+        <li>
+            <span class="who">
+                <strong>{{ charge.adjustment ? 'Ajuste de ' : '' }}Mensalidade {{ charge.month.slice(5) }}/{{
+                    charge.month.slice(0, 4) }}</strong>
+                <small class="muted">vence {{ date(charge.dueDate) }}</small>
+            </span>
+            @if (overdue(charge)) {
+            <span class="badge" data-status="ON_LEAVE">Atrasada</span>
+            }
+            <span class="amount num">{{ money(charge.outstanding) }}</span>
+        </li>
+        }
+    </ul>
+    }
+</section>
+}
+}

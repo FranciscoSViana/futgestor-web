@@ -1,0 +1,48 @@
+<main class="screen">
+    <section class="card screen-card" aria-labelledby="titulo-convite">
+        <h1 id="titulo-convite">Criar acesso ao FutGestor</h1>
+
+        @if (done()) {
+        <p role="status">Pronto! Seu acesso foi criado. Entre com o e-mail que recebeu o convite e a senha que você
+            acabou de definir.</p>
+        <a class="btn btn-primary" routerLink="/login">Ir para o login</a>
+        } @else if (!hasToken) {
+        <p class="form-error" role="alert">
+            Este link de convite está incompleto. Peça ao gestor para gerar um novo convite.
+        </p>
+        } @else {
+        <p class="muted">Defina uma senha para entrar no app do grupo.</p>
+
+        <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+            @let passwordInvalid = form.controls.password.touched && form.controls.password.invalid;
+            <div class="field">
+                <label for="nova-senha">Senha</label>
+                <input id="nova-senha" type="password" formControlName="password" autocomplete="new-password"
+                    [attr.aria-invalid]="passwordInvalid" />
+                @if (passwordInvalid) {
+                <p class="field-error">Informe a senha.</p>
+                }
+            </div>
+
+            @let confirmInvalid = form.controls.confirm.touched && (form.controls.confirm.invalid ||
+            form.hasError('mismatch'));
+            <div class="field">
+                <label for="confirmar-senha">Repita a senha</label>
+                <input id="confirmar-senha" type="password" formControlName="confirm" autocomplete="new-password"
+                    [attr.aria-invalid]="confirmInvalid" />
+                @if (confirmInvalid) {
+                <p class="field-error">As senhas precisam ser iguais.</p>
+                }
+            </div>
+
+            @if (errorMessage(); as message) {
+            <p class="form-error" role="alert">{{ message }}</p>
+            }
+
+            <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+                {{ submitting() ? 'Salvando…' : 'Criar acesso' }}
+            </button>
+        </form>
+        }
+    </section>
+</main>
