@@ -9,6 +9,7 @@ import { SharedModule } from '../../../../shared/shared-module';
 import { MembersList } from './members-list';
 import { ReactiveFormsModule } from '@angular/forms';
 import { MemberInvite } from '../../components/member-invite/member-invite';
+import { MemberPasswordReset } from '../../components/member-password-reset/member-password-reset'; // NOVO
 
 const member = (over: Partial<Member>): Member => ({
   id: 'm1',
@@ -35,7 +36,7 @@ describe('MembersList', () => {
   function setup(manager: boolean) {
     TestBed.configureTestingModule({
       imports: [SharedModule, ReactiveFormsModule, RouterModule.forRoot([])],
-      declarations: [MembersList, MemberInvite],
+      declarations: [MembersList, MemberInvite, MemberPasswordReset], // NOVO
       providers: [
         provideHttpClient(),
         provideHttpClientTesting(),

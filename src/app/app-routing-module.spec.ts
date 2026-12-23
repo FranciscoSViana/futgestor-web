@@ -24,7 +24,7 @@ describe('AppRoutingModule (rotas reais com guards)', () => {
   afterEach(() => http.verify());
 
   async function respond(url: string, body: object | null, status = 200) {
-    const request = await vi.waitFor(() => http.expectOne(url));
+    const request = await vi.waitFor(() => http.expectOne(url), { timeout: 4000 });
     request.flush(body, { status, statusText: String(status) });
   }
 

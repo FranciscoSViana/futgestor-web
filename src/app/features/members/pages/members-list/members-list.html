@@ -78,6 +78,9 @@
             </button>
             }
             }
+            @if (member.hasLogin && member.status !== 'INACTIVE') { <!-- NOVO -->
+            <app-member-password-reset [member]="member" /> <!-- NOVO -->
+            } <!-- NOVO -->
             @if (!member.hasLogin && member.status !== 'INACTIVE') {
             @if (linkPendingId() === member.id) { <!-- NOVO -->
             <button class="btn btn-primary btn-sm" type="button" [disabled]="busyId() === member.id"
