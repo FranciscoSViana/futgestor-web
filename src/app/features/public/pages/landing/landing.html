@@ -1,0 +1,68 @@
+<header class="top">
+    <a class="brand" routerLink="/" aria-label="FutGestor, página inicial">
+        <img src="logo.svg" alt="" width="32" height="32" />
+        <span>FutGestor</span>
+    </a>
+    <nav class="top-actions" aria-label="Acesso">
+        <a class="btn btn-ghost btn-sm" routerLink="/login">Entrar</a>
+        <a class="btn btn-primary btn-sm" routerLink="/cadastro">Criar meu grupo</a>
+    </nav>
+</header>
+
+<main>
+    <section class="hero" aria-labelledby="titulo-hero">
+        <div class="hero-inner">
+            <p class="eyebrow">Para grupos de futebol</p>
+            <h1 id="titulo-hero">O grupo organizado, sem planilha.</h1>
+            <p class="lead">
+                Mensalidades, eventos e extrato de cada membro num só lugar. Você gera o mês, o FutGestor calcula e
+                todo mundo acompanha.
+            </p>
+            <div class="cta">
+                <a class="btn btn-primary" routerLink="/cadastro">Criar meu grupo grátis</a>
+                <a class="btn btn-secondary" routerLink="/login">Já tenho conta</a>
+            </div>
+            <p class="note">Grátis durante a fase de testes. Sem cartão de crédito.</p>
+        </div>
+    </section>
+
+    <section class="block" aria-labelledby="titulo-passos">
+        <h2 id="titulo-passos">Como funciona</h2>
+        <ol class="steps">
+            @for (step of steps; track step.title; let i = $index) {
+            <li class="card">
+                <span class="step-n" aria-hidden="true">{{ i + 1 }}</span>
+                <h3>{{ step.title }}</h3>
+                <p class="muted">{{ step.text }}</p>
+            </li>
+            }
+        </ol>
+    </section>
+
+    <section class="block alt" aria-labelledby="titulo-recursos">
+        <h2 id="titulo-recursos">O que você ganha</h2>
+        <ul class="features">
+            @for (feature of features; track feature.title) {
+            <li class="card">
+                <app-icon [name]="feature.icon" />
+                <h3>{{ feature.title }}</h3>
+                <p class="muted">{{ feature.text }}</p>
+            </li>
+            }
+        </ul>
+    </section>
+
+    <section class="block final" aria-labelledby="titulo-final">
+        <h2 id="titulo-final">Pronto para organizar o seu grupo?</h2>
+        <p class="muted">Leva poucos minutos: cadastre-se, confirme o e-mail e comece.</p>
+        <a class="btn btn-primary" routerLink="/cadastro">Criar meu grupo</a>
+    </section>
+</main>
+
+<footer class="foot">
+    <span>© {{ year }} FutGestor</span>
+    <nav aria-label="Informações legais">
+        <a routerLink="/termos">Termos de Uso</a>
+        <a routerLink="/privacidade">Privacidade</a>
+    </nav>
+</footer>

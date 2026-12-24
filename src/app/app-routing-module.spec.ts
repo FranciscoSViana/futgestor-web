@@ -35,15 +35,34 @@ describe('AppRoutingModule (rotas reais com guards)', () => {
     await respond(`/api/v1/g/tqfc/billing/months/${currentMonth()}/charges`, []);
   }
 
-  it('sem sessão, a raiz leva ao login', async () => {
+  it('sem sessão, a raiz mostra a página de apresentação', async () => { // NOVO
     const harness = await RouterTestingHarness.create();
     const navigation = harness.navigateByUrl('/');
-    await respond('/api/v1/auth/me', null, 401); // homeGuard
-    await respond('/api/v1/auth/me', null, 401); // guestGuard do /login
+    await respond('/api/v1/auth/me', null, 401); // landingGuard
+    await navigation;
+
+    expect(TestBed.inject(Router).url).toBe('/');
+    expect(harness.routeNativeElement?.textContent).toContain('O grupo organizado, sem planilha.');
+  });
+
+  it('sem sessão, /login continua abrindo o login', async () => { // NOVO
+    const harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/login');
+    await respond('/api/v1/auth/me', null, 401); // guestGuard
     await navigation;
 
     expect(TestBed.inject(Router).url).toBe('/login');
     expect(harness.routeNativeElement?.textContent).toContain('Entrar no FutGestor');
+  });
+
+  it('sem sessão, /cadastro abre o formulário de cadastro', async () => { // NOVO
+    const harness = await RouterTestingHarness.create();
+    const navigation = harness.navigateByUrl('/cadastro');
+    await respond('/api/v1/auth/me', null, 401); // guestGuard
+    await navigation;
+
+    expect(TestBed.inject(Router).url).toBe('/cadastro');
+    expect(harness.routeNativeElement?.textContent).toContain('Criar meu grupo');
   });
 
   it('com um grupo só, a raiz entra direto nele', async () => {

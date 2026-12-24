@@ -1,0 +1,86 @@
+<section class="card screen-card" aria-labelledby="titulo-cadastro">
+    @if (sentTo(); as address) {
+    <h1 id="titulo-cadastro">Confira seu e-mail</h1>
+    <p role="status">
+        Enviamos um link de confirmação para <strong>{{ address }}</strong>. Ele vale por 24 horas e só funciona uma
+        vez. Depois de confirmar, seu grupo é criado e você já pode entrar.
+    </p>
+    <p class="muted">Não chegou? Veja a caixa de spam. Se o e-mail já tinha conta, avisamos por lá.</p>
+    <a class="btn btn-secondary" routerLink="/login">Ir para o login</a>
+    } @else {
+    <h1 id="titulo-cadastro">Criar meu grupo</h1>
+    <p class="muted lead">Grátis durante a fase de testes. Você confirma o e-mail e já começa a organizar o grupo.</p>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @let nameInvalid = form.controls.fullName.touched && form.controls.fullName.invalid;
+        <div class="field">
+            <label for="nome">Seu nome</label>
+            <input id="nome" type="text" formControlName="fullName" autocomplete="name"
+                [attr.aria-invalid]="nameInvalid" />
+            @if (nameInvalid) {
+            <p class="field-error">Informe seu nome (mínimo 3 letras).</p>
+            }
+        </div>
+
+        @let groupInvalid = form.controls.groupName.touched && form.controls.groupName.invalid;
+        <div class="field">
+            <label for="grupo">Nome do grupo</label>
+            <input id="grupo" type="text" formControlName="groupName" autocomplete="organization"
+                placeholder="Ex.: Racha da Terça" [attr.aria-invalid]="groupInvalid" />
+            @if (groupInvalid) {
+            <p class="field-error">Informe o nome do grupo (mínimo 3 letras).</p>
+            }
+        </div>
+
+        @let emailInvalid = form.controls.email.touched && form.controls.email.invalid;
+        <div class="field">
+            <label for="email-cadastro">E-mail</label>
+            <input id="email-cadastro" type="email" formControlName="email" autocomplete="username"
+                inputmode="email" autocapitalize="none" spellcheck="false" [attr.aria-invalid]="emailInvalid" />
+            @if (emailInvalid) {
+            <p class="field-error">Informe um e-mail válido.</p>
+            }
+        </div>
+
+        @let passwordInvalid = form.controls.password.touched && form.controls.password.invalid;
+        <div class="field">
+            <label for="senha-cadastro">Senha</label>
+            <input id="senha-cadastro" type="password" formControlName="password" autocomplete="new-password"
+                [attr.aria-invalid]="passwordInvalid" />
+            <p class="hint" [class.field-error]="passwordInvalid">Mínimo de 10 caracteres.</p>
+        </div>
+
+        @let confirmInvalid = form.controls.confirm.touched && (form.controls.confirm.invalid ||
+        form.hasError('mismatch'));
+        <div class="field">
+            <label for="confirmar-cadastro">Repita a senha</label>
+            <input id="confirmar-cadastro" type="password" formControlName="confirm" autocomplete="new-password"
+                [attr.aria-invalid]="confirmInvalid" />
+            @if (confirmInvalid) {
+            <p class="field-error">As senhas precisam ser iguais.</p>
+            }
+        </div>
+
+        @let termsInvalid = form.controls.acceptedTerms.touched && form.controls.acceptedTerms.invalid;
+        <div class="terms">
+            <label>
+                <input id="termos" type="checkbox" formControlName="acceptedTerms" [attr.aria-invalid]="termsInvalid" />
+                <span>Li e aceito os <a routerLink="/termos" target="_blank">Termos de Uso</a> e a
+                    <a routerLink="/privacidade" target="_blank">Política de Privacidade</a>.</span>
+            </label>
+            @if (termsInvalid) {
+            <p class="field-error">Para criar a conta, aceite os termos.</p>
+            }
+        </div>
+
+        @if (errorMessage(); as message) {
+        <p class="form-error" role="alert">{{ message }}</p>
+        }
+
+        <button class="btn btn-primary" type="submit" [disabled]="submitting()">
+            {{ submitting() ? 'Enviando…' : 'Criar meu grupo' }}
+        </button>
+        <p class="login-link muted">Já tem conta? <a routerLink="/login">Entrar</a></p>
+    </form>
+    }
+</section>

@@ -1,0 +1,38 @@
+.lead {
+    margin: 0 0 1.5rem;
+}
+
+.hint {
+    margin: 0;
+    font-size: 0.875rem;
+    color: var(--c-muted);
+
+    &.field-error {
+        color: var(--c-danger);
+    }
+}
+
+.terms {
+    margin-bottom: 1rem;
+
+    label {
+        display: flex;
+        gap: 0.625rem;
+        align-items: flex-start;
+        font-size: 0.9375rem;
+        cursor: pointer;
+    }
+
+    input {
+        flex: none;
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.125rem;
+        accent-color: var(--c-primary);
+    }
+}
+
+.login-link {
+    margin: 1rem 0 0;
+    text-align: center;
+}

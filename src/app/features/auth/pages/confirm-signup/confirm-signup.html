@@ -1,0 +1,21 @@
+<section class="card screen-card" aria-labelledby="titulo-confirmar" aria-live="polite">
+    @switch (status()) {
+    @case ('loading') {
+    <h1 id="titulo-confirmar">Confirmando…</h1>
+    <p class="muted">Só um instante, estamos criando o seu grupo.</p>
+    }
+    @case ('done') {
+    <h1 id="titulo-confirmar">Tudo certo!</h1>
+    <p role="status">
+        Seu e-mail foi confirmado e o grupo <strong>{{ groupName() }}</strong> foi criado. Entre com o e-mail e a senha
+        que você cadastrou para começar.
+    </p>
+    <a class="btn btn-primary" routerLink="/login">Entrar no FutGestor</a>
+    }
+    @default {
+    <h1 id="titulo-confirmar">Não foi possível confirmar</h1>
+    <p class="form-error" role="alert">{{ errorMessage() }}</p>
+    <a class="btn btn-secondary" routerLink="/cadastro">Fazer o cadastro de novo</a>
+    }
+    }
+</section>
