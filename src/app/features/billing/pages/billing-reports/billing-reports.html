@@ -1,0 +1,86 @@
+<h1 class="page-title">Relatórios</h1>
+<p class="muted">Quem está em atraso e quanto o grupo arrecadou mês a mês.</p>
+
+<section class="card block" aria-labelledby="titulo-inadimplencia">
+    <h2 id="titulo-inadimplencia">Inadimplência</h2>
+    <div class="toolbar">
+        <div class="field">
+            <label for="posicao">Posição em</label>
+            <input id="posicao" #asOfInput type="date" [value]="asOf()" (change)="setAsOf(asOfInput.value)" />
+        </div>
+        <button class="btn btn-secondary btn-sm" type="button" [disabled]="exporting() || !delinquency()"
+            (click)="exportDelinquency()">Exportar CSV</button>
+    </div>
+
+    @if (delinquencyError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    @if (delinquencyLoading()) {
+    <p class="muted" role="status">Carregando…</p>
+    } @else if (delinquency(); as report) {
+    @if (report.members.length === 0) {
+    <p class="muted" role="status">Ninguém em atraso em {{ date(report.asOf) }}.</p>
+    } @else {
+    <p class="total">Total em aberto em {{ date(report.asOf) }}: <strong>{{ money(report.totalOutstanding) }}</strong></p>
+    <ul class="rows" aria-label="Membros em atraso">
+        @for (member of report.members; track member.memberId) {
+        <li class="row">
+            <span class="row-head">
+                <strong>{{ member.memberName }}</strong>
+                <strong>{{ money(member.outstanding) }}</strong>
+            </span>
+            <span class="row-meta">
+                {{ member.overdueCharges }} {{ member.overdueCharges === 1 ? 'cobrança vencida' : 'cobranças vencidas' }}
+                · mais antiga: {{ date(member.oldestDueDate) }} · {{ member.daysLate }}
+                {{ member.daysLate === 1 ? 'dia' : 'dias' }} de atraso
+            </span>
+        </li>
+        }
+    </ul>
+    }
+    }
+</section>
+
+<section class="card block" aria-labelledby="titulo-arrecadacao">
+    <h2 id="titulo-arrecadacao">Arrecadação por mês</h2>
+    <div class="toolbar">
+        <div class="field">
+            <label for="de">De</label>
+            <input id="de" #fromInput type="month" [value]="from()" (change)="setFrom(fromInput.value)" />
+        </div>
+        <div class="field">
+            <label for="ate">Até</label>
+            <input id="ate" #toInput type="month" [value]="to()" (change)="setTo(toInput.value)" />
+        </div>
+    </div>
+
+    @if (collectionError(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+    }
+
+    @if (collectionLoading()) {
+    <p class="muted" role="status">Carregando…</p>
+    } @else if (collection(); as report) {
+    <dl class="summary">
+        <div><dt>Cobrado</dt><dd>{{ money(report.billed) }}</dd></div>
+        <div><dt>Pago</dt><dd>{{ money(report.paid) }}</dd></div>
+        <div><dt>Em aberto</dt><dd>{{ money(report.outstanding) }}</dd></div>
+    </dl>
+    <ul class="rows" aria-label="Meses">
+        @for (month of report.months; track month.month) {
+        <li class="row">
+            <span class="row-head">
+                <strong>{{ monthLabel(month.month) }}</strong>
+                <span>{{ money(month.paid) }} de {{ money(month.billed) }}</span>
+            </span>
+            <span class="row-meta">
+                Em aberto {{ money(month.outstanding) }} · {{ month.chargeCount }}
+                {{ month.chargeCount === 1 ? 'cobrança' : 'cobranças' }}
+                @if (month.cancelledCount > 0) { · {{ month.cancelledCount }} cancelada(s) }
+            </span>
+        </li>
+        }
+    </ul>
+    }
+</section>

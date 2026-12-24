@@ -2,6 +2,7 @@ import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 import { managerGuard } from '../../core/guards/manager-guard';
 import { BillingMonthPage } from './pages/billing-month/billing-month';
+import { BillingReportsPage } from './pages/billing-reports/billing-reports'; // NOVO
 import { MemberStatementPage } from './pages/member-statement/member-statement';
 import { MyStatementPage } from './pages/my-statement/my-statement';
 import { OpeningBalancesPage } from './pages/opening-balances/opening-balances'; // NOVO
@@ -13,6 +14,12 @@ const routes: Routes = [
         path: 'opening-balances', // NOVO
         title: 'Importar saldo inicial - FutGestor', // NOVO
         component: OpeningBalancesPage, // NOVO
+        canActivate: [managerGuard], // NOVO
+    }, // NOVO
+    {
+        path: 'reports', // NOVO
+        title: 'Relatórios - FutGestor', // NOVO
+        component: BillingReportsPage, // NOVO
         canActivate: [managerGuard], // NOVO
     }, // NOVO
     {

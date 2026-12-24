@@ -5,7 +5,7 @@
         @for (item of visibleItems(); track item.label) {
         <li>
             @if (item.path) {
-            <a class="nav-link" [routerLink]="item.path" routerLinkActive="active" ariaCurrentWhenActive="page">
+            <a class="nav-link" [routerLink]="item.path" [class.active]="item.path === activePath()" [attr.aria-current]="item.path === activePath() ? 'page' : null"> <!-- ALTERADO -->
                 <app-icon [name]="item.icon" />
                 <span class="label">{{ item.label }}</span>
             </a>

@@ -1,5 +1,7 @@
 import { Component, computed, inject } from '@angular/core';
-import { Router } from '@angular/router';
+import { toSignal } from '@angular/core/rxjs-interop'; // NOVO
+import { NavigationEnd, Router } from '@angular/router'; // ALTERADO
+import { filter, map } from 'rxjs'; // NOVO
 import { AuthService } from '../../core/services/auth.service';
 import { GroupSessionService } from '../../core/services/group-session.service';
 import { ThemeMode, ThemeService } from '../../core/services/theme.service';
@@ -19,7 +21,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Cobranças', icon: 'wallet', path: 'billing' },
   { label: 'Eventos', icon: 'calendar', path: 'events', managerOnly: true },
   { label: 'Agenda', icon: 'calendar', path: 'events/agenda', memberOnly: true }, // NOVO
-  { label: 'Relatórios', icon: 'chart', path: null }, // continua "Em breve"
+  { label: 'Relatórios', icon: 'chart', path: 'billing/reports', managerOnly: true }, // NOVO
 ];
 
 const THEMES: { mode: ThemeMode; icon: string; label: string }[] = [
@@ -73,6 +75,28 @@ export class MainLayout {
       return (!item.managerOnly || manager) && (!item.memberOnly || !manager); // NOVO
     }),
   );
+
+  private readonly currentUrl = toSignal( // NOVO
+    this.router.events.pipe( // NOVO
+      filter((event) => event instanceof NavigationEnd), // NOVO
+      map(() => this.router.url), // NOVO
+    ), // NOVO
+    { initialValue: this.router.url }, // NOVO
+  ); // NOVO
+
+  /** Só um item fica ativo: o de caminho mais longo que casa (Relatórios vence Cobranças). */ // NOVO
+  protected readonly activePath = computed(() => { // NOVO
+    const url = this.currentUrl().split(/[?#]/)[0]; // NOVO
+    const base = `/g/${this.slug()}/`; // NOVO
+    let best: string | null = null; // NOVO
+    for (const item of this.visibleItems()) { // NOVO
+      if (!item.path) continue; // NOVO
+      const full = base + item.path; // NOVO
+      const matches = url === full || url.startsWith(full + '/'); // NOVO
+      if (matches && (best === null || item.path.length > best.length)) best = item.path; // NOVO
+    } // NOVO
+    return best; // NOVO
+  }); // NOVO
 
   protected setTheme(mode: ThemeMode): void {
     this.theme.set(mode);
