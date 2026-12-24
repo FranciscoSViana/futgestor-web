@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { Member, MemberRole } from '../../../../core/models/member';
+import { CollectionConsent, Member, MemberRole } from '../../../../core/models/member';
 import { GroupSessionService } from '../../../../core/services/group-session.service';
 import { SharedModule } from '../../../../shared/shared-module';
 import { MembersList } from './members-list';
@@ -33,7 +33,7 @@ const MEMBERS = [
 describe('MembersList', () => {
   let http: HttpTestingController;
 
-  function setup(manager: boolean, roles: MemberRole[] = [], list: Member[] = MEMBERS) { // NOVO
+  function setup(manager: boolean, roles: MemberRole[] = [], list: Member[] = MEMBERS, consents: CollectionConsent[] = []) { // ALTERADO
     TestBed.configureTestingModule({
       imports: [SharedModule, ReactiveFormsModule, RouterModule.forRoot([])],
       declarations: [MembersList, MemberInvite, MemberPasswordReset], // NOVO
@@ -52,6 +52,7 @@ describe('MembersList', () => {
     http.expectOne('/api/v1/g/tqfc/members').flush(list); // NOVO
     if (manager) { // NOVO
       http.expectOne('/api/v1/g/tqfc/members/roles').flush(roles); // NOVO
+      http.expectOne('/api/v1/g/tqfc/members/collection-consents').flush(consents); // NOVO
     } // NOVO
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
@@ -227,5 +228,46 @@ describe('MembersList', () => {
     const { el } = setup(false, [], WITH_LOGIN); // NOVO
     expect(el.textContent).not.toContain('Tornar gestor'); // NOVO
     expect(el.querySelectorAll('[data-role="MANAGER"]').length).toBe(0); // NOVO
+  }); // NOVO
+
+  const consentBox = (el: HTMLElement, name: string): HTMLInputElement => { // NOVO
+    const card = Array.from(el.querySelectorAll('li.member')).find((li) => li.textContent?.includes(name)); // NOVO
+    return card!.querySelector<HTMLInputElement>('.consent input')!; // NOVO
+  }; // NOVO
+
+  it('mostra a caixa de autorização marcada só para quem autorizou e tem telefone', () => { // NOVO
+    const { el } = setup(true, [], MEMBERS, [{ memberId: 'm1', whatsapp: true }]); // NOVO
+    expect(consentBox(el, 'Ana Souza').checked).toBe(true); // NOVO
+    // Álvaro não tem telefone: não há como autorizar. // NOVO
+    expect(Array.from(el.querySelectorAll('li.member')).find((li) => li.textContent?.includes('Álvaro'))?.querySelector('.consent')).toBeNull(); // NOVO
+  }); // NOVO
+
+  it('marcar a caixa grava a autorização', () => { // NOVO
+    const { fixture, el } = setup(true); // NOVO
+    const box = consentBox(el, 'Ana Souza'); // NOVO
+    expect(box.checked).toBe(false); // NOVO
+    box.click(); // NOVO
+    const req = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/v1/g/tqfc/members/m1/collection-consent'); // NOVO
+    expect(req.request.body).toEqual({ whatsapp: true }); // NOVO
+    req.flush({ memberId: 'm1', whatsapp: true }); // NOVO
+    fixture.detectChanges(); // NOVO
+    expect(consentBox(el, 'Ana Souza').checked).toBe(true); // NOVO
+  }); // NOVO
+
+  it('se o back recusar, mostra o motivo e desmarca a caixa', () => { // NOVO
+    const { fixture, el } = setup(true); // NOVO
+    consentBox(el, 'Ana Souza').click(); // NOVO
+    http.expectOne((r) => r.url.endsWith('/m1/collection-consent')).flush( // NOVO
+      { detail: 'Cadastre o telefone do membro antes de autorizar a cobrança pelo WhatsApp.', code: 'PHONE_REQUIRED_FOR_CONSENT' }, // NOVO
+      { status: 422, statusText: 'Unprocessable' }, // NOVO
+    ); // NOVO
+    fixture.detectChanges(); // NOVO
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('Cadastre o telefone'); // NOVO
+    expect(consentBox(el, 'Ana Souza').checked).toBe(false); // NOVO
+  }); // NOVO
+
+  it('membro comum não vê a caixa de autorização nem pede a lista', () => { // NOVO
+    const { el } = setup(false); // NOVO
+    expect(el.querySelector('.consent')).toBeNull(); // NOVO
   }); // NOVO
 });

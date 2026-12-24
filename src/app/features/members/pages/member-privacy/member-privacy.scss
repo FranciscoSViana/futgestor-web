@@ -1,0 +1,60 @@
+.danger-zone {
+    margin-bottom: 1.25rem;
+    border-color: var(--c-danger, var(--color-border));
+
+    h2 {
+        margin-top: 0;
+        font-size: 1.125rem;
+    }
+}
+
+.effects {
+    margin: 0 0 0.75rem;
+    padding-left: 1.25rem;
+    display: grid;
+    gap: 0.25rem;
+}
+
+.search {
+    margin-bottom: 1rem;
+    max-width: 24rem;
+}
+
+.rows {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0 0 1.5rem;
+    padding: 0;
+    list-style: none;
+}
+
+.row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
+}
+
+.row-head {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.row-actions,
+.actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.row-plain {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-border);
+    overflow-wrap: anywhere;
+}
+
+.history h2 {
+    font-size: 1.125rem;
+}

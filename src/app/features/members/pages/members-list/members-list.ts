@@ -62,6 +62,9 @@ export class MembersList {
   protected readonly roles = signal<Map<string, GroupRole>>(new Map()); // NOVO
   protected readonly rolePendingId = signal<string | null>(null); // NOVO
 
+  /** Ids de quem autorizou ser cobrado pelo WhatsApp. */ // NOVO
+  protected readonly consents = signal<Set<string>>(new Set()); // NOVO
+
   protected readonly counts = computed(() => {
     const all = this.members();
     return {
@@ -85,6 +88,7 @@ export class MembersList {
     this.load();
     if (this.isManager()) { // NOVO
       this.loadRoles(); // NOVO
+      this.loadConsents(); // NOVO
     } // NOVO
   }
 
@@ -93,6 +97,14 @@ export class MembersList {
     this.api.roles().subscribe({ // NOVO
       next: (list) => this.roles.set(new Map(list.map((item) => [item.memberId, item.role]))), // NOVO
       error: () => this.roles.set(new Map()), // NOVO
+    }); // NOVO
+  } // NOVO
+
+  /** Quem autorizou cobrança pelo WhatsApp. Se falhar, a caixa aparece desmarcada. */ // NOVO
+  private loadConsents(): void { // NOVO
+    this.api.collectionConsents().subscribe({ // NOVO
+      next: (list) => this.consents.set(new Set(list.filter((item) => item.whatsapp).map((item) => item.memberId))), // NOVO
+      error: () => this.consents.set(new Set()), // NOVO
     }); // NOVO
   } // NOVO
 
@@ -186,6 +198,35 @@ export class MembersList {
       }, // NOVO
       error: (error: unknown) => { // NOVO
         this.actionError.set(problemMessage(error, 'Não foi possível mudar o papel.')); // NOVO
+        this.busyId.set(null); // NOVO
+      }, // NOVO
+    }); // NOVO
+  } // NOVO
+
+  protected hasConsent(member: Member): boolean { // NOVO
+    return this.consents().has(member.id); // NOVO
+  } // NOVO
+
+  /** Marca ou desmarca a autorização. Se o back recusar, a caixa volta ao estado anterior. */ // NOVO
+  protected toggleConsent(member: Member, input: HTMLInputElement): void { // NOVO
+    this.actionError.set(null); // NOVO
+    this.busyId.set(member.id); // NOVO
+    this.api.setCollectionConsent(member.id, input.checked).subscribe({ // NOVO
+      next: (saved) => { // NOVO
+        this.consents.update((set) => { // NOVO
+          const next = new Set(set); // NOVO
+          if (saved.whatsapp) { // NOVO
+            next.add(saved.memberId); // NOVO
+          } else { // NOVO
+            next.delete(saved.memberId); // NOVO
+          } // NOVO
+          return next; // NOVO
+        }); // NOVO
+        this.busyId.set(null); // NOVO
+      }, // NOVO
+      error: (error: unknown) => { // NOVO
+        input.checked = this.hasConsent(member); // NOVO
+        this.actionError.set(problemMessage(error, 'Não foi possível salvar a autorização.')); // NOVO
         this.busyId.set(null); // NOVO
       }, // NOVO
     }); // NOVO

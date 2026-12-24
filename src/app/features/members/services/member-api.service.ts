@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AppConfigService } from '../../../core/config/app-config.service';
-import { GroupRole, Member, MemberInput, MemberRole, MemberStatusAction } from '../../../core/models/member';
+import { CollectionConsent, GroupRole, Member, MemberInput, MemberRole, MemberStatusAction } from '../../../core/models/member';
 import { GroupSessionService } from '../../../core/services/group-session.service';
 
 /** Cliente de /api/v1/g/{slug}/members. O grupo vem do vínculo já carregado pelo groupGuard. */
@@ -45,6 +45,16 @@ export class MemberApiService {
     /** Promove a gestor ou rebaixa a membro (o back recusa rebaixar o último gestor). */ // NOVO
     changeRole(id: string, role: GroupRole): Observable<MemberRole> { // NOVO
         return this.http.put<MemberRole>(`${this.baseUrl()}/${encodeURIComponent(id)}/role`, { role }); // NOVO
+    } // NOVO
+
+    /** Quem autorizou ser cobrado pelo WhatsApp (só o gestor lê). Quem não está na lista não autorizou. */ // NOVO
+    collectionConsents(): Observable<CollectionConsent[]> { // NOVO
+        return this.http.get<CollectionConsent[]>(`${this.baseUrl()}/collection-consents`); // NOVO
+    } // NOVO
+
+    /** Registra a autorização (o back exige telefone cadastrado para autorizar). */ // NOVO
+    setCollectionConsent(id: string, whatsapp: boolean): Observable<CollectionConsent> { // NOVO
+        return this.http.put<CollectionConsent>(`${this.baseUrl()}/${encodeURIComponent(id)}/collection-consent`, { whatsapp }); // NOVO
     } // NOVO
 
     private baseUrl(): string {

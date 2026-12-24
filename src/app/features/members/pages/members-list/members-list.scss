@@ -83,3 +83,21 @@
     border: 1px solid currentColor;
     /* NOVO */
 }
+
+.consent { // NOVO
+    display: flex; // NOVO
+    align-items: center; // NOVO
+    gap: 0.5rem; // NOVO
+    margin: 0.25rem 0 0.5rem; // NOVO
+    font-size: 0.9375rem; // NOVO
+    cursor: pointer; // NOVO
+
+    input { // NOVO
+        flex: 0 0 auto; // NOVO
+        width: 1.125rem; // NOVO
+        height: 1.125rem; // NOVO
+        min-height: 0; // NOVO
+        margin: 0; // NOVO
+        accent-color: var(--c-primary); // NOVO
+    } // NOVO
+} // NOVO

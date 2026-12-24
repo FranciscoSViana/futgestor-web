@@ -32,3 +32,18 @@ export interface CollectionReport {
     outstanding: number;
     months: CollectionMonth[];
 }
+
+/** Texto de cobrança de um membro (GET /billing/notifications/messages). */ // NOVO
+export interface CollectionMessage { // NOVO
+    memberId: string; // NOVO
+    memberName: string; // NOVO
+    outstanding: number; // NOVO
+    text: string; // NOVO
+} // NOVO
+
+export interface CollectionMessages { // NOVO
+    asOf: string; // NOVO
+    memberCount: number; // NOVO
+    totalOutstanding: number; // NOVO
+    individualMessages: CollectionMessage[]; // NOVO
+} // NOVO

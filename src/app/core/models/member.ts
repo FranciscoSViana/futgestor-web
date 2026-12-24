@@ -30,3 +30,9 @@ export interface MemberRole { // NOVO
     memberId: string; // NOVO
     role: GroupRole; // NOVO
 } // NOVO
+
+/** Quem autorizou ser cobrado pelo WhatsApp (GET /members/collection-consents lista só quem autorizou). */ // NOVO
+export interface CollectionConsent { // NOVO
+    memberId: string; // NOVO
+    whatsapp: boolean; // NOVO
+} // NOVO

@@ -1,0 +1,100 @@
+<p><a [routerLink]="['../reports']">← Relatórios</a></p>
+<h1 class="page-title">Lembretes de cobrança</h1>
+<p class="muted">
+    Aqui você escolhe o texto das mensagens de cobrança. Já deixamos uma sugestão pronta: use como está ou ajuste do
+    seu jeito. Nada é enviado sozinho: você copia o texto ou abre o WhatsApp no seu aparelho, e só para quem autorizou.
+</p>
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (loaded()) {
+<form (submit)="$event.preventDefault(); save()" novalidate>
+    <section class="card block" aria-labelledby="titulo-canais">
+        <h2 id="titulo-canais">Quais mensagens preparar</h2>
+        <label class="check">
+            <input type="checkbox" [checked]="groupEnabled()"
+                (change)="groupEnabled.set($any($event.target).checked); edited()" />
+            <span>Mensagem para o grupo <small class="muted">(um só texto para todos, sem citar nomes)</small></span>
+        </label>
+        <label class="check">
+            <input type="checkbox" [checked]="individualEnabled()"
+                (change)="individualEnabled.set($any($event.target).checked); edited()" />
+            <span>Mensagem individual <small class="muted">(uma para cada pessoa em atraso, citando o nome)</small></span>
+        </label>
+    </section>
+
+    <section class="card block" aria-labelledby="titulo-dias">
+        <h2 id="titulo-dias">Quando lembrar</h2>
+        <div class="field">
+            <label for="dias">Dias de lembrete</label>
+            <input id="dias" type="text" inputmode="numeric" autocomplete="off" [value]="offsetsText()"
+                [attr.aria-invalid]="offsets() === null" aria-describedby="dias-ajuda"
+                (input)="offsetsText.set(text($event)); edited()" />
+            <p id="dias-ajuda" class="muted help">
+                Use números separados por vírgula: negativo é antes do vencimento (-3 = 3 dias antes), 0 é no dia e
+                positivo é depois (5 = 5 dias depois). Vale de 1 a 6 datas, entre -30 e 60.
+            </p>
+            @if (offsets() === null) {
+            <p class="field-error">Informe de 1 a 6 números inteiros entre -30 e 60.</p>
+            } @else {
+            <p class="summary"><strong>Vai lembrar:</strong> {{ offsetsSummary() }}.</p>
+            }
+        </div>
+    </section>
+
+    <section class="card block" aria-labelledby="titulo-grupo">
+        <h2 id="titulo-grupo">Mensagem para o grupo</h2>
+        <div class="field">
+            <label for="texto-grupo">Texto da mensagem</label>
+            <div class="chips" role="group" aria-label="Encaixar um dado na mensagem">
+                <span class="muted help">Encaixar na mensagem:</span>
+                @for (field of groupFields; track field.key) {
+                <button class="chip" type="button" (click)="insert(groupArea, field, 'group')">+ {{ field.label }}</button>
+                }
+            </div>
+            <textarea id="texto-grupo" #groupArea rows="4" [value]="groupText()"
+                [attr.aria-invalid]="groupError() !== null"
+                (input)="groupText.set(text($event)); edited()"></textarea>
+            @if (groupError(); as message) {
+            <p class="field-error">{{ message }}</p>
+            }
+        </div>
+        <p class="preview"><strong>Como vai aparecer (exemplo):</strong> {{ groupPreview() }}</p>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="restoreGroup()">Voltar à mensagem sugerida</button>
+    </section>
+
+    <section class="card block" aria-labelledby="titulo-individual">
+        <h2 id="titulo-individual">Mensagem individual</h2>
+        <div class="field">
+            <label for="texto-individual">Texto da mensagem</label>
+            <div class="chips" role="group" aria-label="Encaixar um dado na mensagem">
+                <span class="muted help">Encaixar na mensagem:</span>
+                @for (field of individualFields; track field.key) {
+                <button class="chip" type="button" (click)="insert(individualArea, field, 'individual')">+ {{ field.label }}</button>
+                }
+            </div>
+            <textarea id="texto-individual" #individualArea rows="4" [value]="individualText()"
+                [attr.aria-invalid]="individualError() !== null"
+                (input)="individualText.set(text($event)); edited()"></textarea>
+            @if (individualError(); as message) {
+            <p class="field-error">{{ message }}</p>
+            }
+        </div>
+        <p class="preview"><strong>Como vai aparecer (exemplo):</strong> {{ individualPreview() }}</p>
+        <button class="btn btn-secondary btn-sm" type="button" (click)="restoreIndividual()">Voltar à mensagem sugerida</button>
+    </section>
+
+    <div class="actions">
+        <button class="btn btn-primary" type="submit" [disabled]="!canSave()">
+            {{ saving() ? 'Salvando…' : 'Salvar' }}
+        </button>
+        @if (saved()) {
+        <span class="saved" role="status">Configurações salvas.</span>
+        }
+    </div>
+</form>
+}

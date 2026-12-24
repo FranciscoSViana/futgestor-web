@@ -3,7 +3,7 @@ import { inject, Service } from '@angular/core';
 import { map, Observable } from 'rxjs';
 import { readBlobError } from '../../../core/http/blob-error';
 import { DownloadedFile } from '../../../core/models/billing';
-import { CollectionReport, DelinquencyReport } from '../../../core/models/billing-report';
+import { CollectionMessages, CollectionReport, DelinquencyReport } from '../../../core/models/billing-report';
 import { GroupUrlService } from '../../../core/services/group-url.service';
 import { fileNameOf } from '../../../core/util/download';
 
@@ -42,4 +42,13 @@ export class BillingReportApiService {
             params: { from, to },
         });
     }
+
+    /** Textos de cobrança individuais de todos os atrasados na data `asOf`. Não envia nada. */ // NOVO
+    collectionMessages(asOf: string | null): Observable<CollectionMessages> { // NOVO
+        const params: Record<string, string> = { scope: 'INDIVIDUAL', allOverdue: 'true' }; // NOVO
+        if (asOf) { // NOVO
+            params['asOf'] = asOf; // NOVO
+        } // NOVO
+        return this.http.get<CollectionMessages>(this.urls.url('billing/notifications/messages'), { params }); // NOVO
+    } // NOVO
 }

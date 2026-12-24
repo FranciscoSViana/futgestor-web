@@ -1,0 +1,98 @@
+<p><a [routerLink]="['..']">← Membros</a></p>
+<h1 class="page-title">Privacidade e LGPD</h1>
+<p class="muted">
+    Aqui você atende um pedido de uma pessoa sobre os dados dela: <strong>exportar</strong> tudo o que o app guarda
+    (um arquivo para entregar a ela) ou <strong>anonimizar</strong> o cadastro. Cada ação fica registrada no histórico,
+    sem copiar os dados.
+</p>
+
+@if (error(); as message) {
+<p class="alert" role="alert">{{ message }}</p>
+}
+@if (notice(); as message) {
+<p class="notice" role="status">{{ message }}</p>
+}
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else {
+@if (target(); as member) {
+<section class="card danger-zone" aria-labelledby="titulo-anonimizar">
+    <h2 id="titulo-anonimizar">Anonimizar {{ member.fullName }}</h2>
+    <p><strong>Isso não pode ser desfeito.</strong></p>
+    <ul class="effects">
+        <li>O nome vira "Membro anonimizado" e o telefone, as observações e o vínculo com a conta de acesso são apagados.</li>
+        <li>A autorização de cobrança pelo WhatsApp é apagada e os convites dessa pessoa perdem nome e e-mail.</li>
+        <li>O cadastro fica inativo e não pode ser reativado.</li>
+        <li>
+            As cobranças e os pagamentos continuam nos relatórios, só que sem identificar ninguém: os lançamentos
+            financeiros não podem ser alterados.
+        </li>
+        <li>A conta de acesso da pessoa não é excluída, porque ela pode participar de outros grupos.</li>
+    </ul>
+    @if (outstanding(); as value) {
+    <p class="alert" role="status">
+        Atenção: este membro tem {{ money(value) }} em aberto. A cobrança continua nos relatórios, mas sem o nome dele.
+    </p>
+    }
+    <div class="field">
+        <label for="confirmar">Para confirmar, digite o nome do membro: <strong>{{ member.fullName }}</strong></label>
+        <input id="confirmar" type="text" autocomplete="off" [value]="typedName()" (input)="onTyped($event)" />
+    </div>
+    <div class="actions">
+        <button class="btn btn-danger" type="button" [disabled]="!canConfirm()" (click)="confirmAnonymize()">
+            {{ busyId() === member.id ? 'Anonimizando…' : 'Anonimizar definitivamente' }}
+        </button>
+        <button class="btn btn-secondary" type="button" (click)="cancelAnonymize()">Cancelar</button>
+    </div>
+</section>
+}
+
+<div class="field search">
+    <label for="busca">Buscar por nome</label>
+    <input id="busca" type="search" autocomplete="off" [value]="search()" (input)="onSearch($event)" />
+</div>
+
+@if (visible().length === 0) {
+<p class="muted" role="status">Nenhum membro encontrado.</p>
+} @else {
+<ul class="rows" aria-label="Membros">
+    @for (member of visible(); track member.id) {
+    <li class="card row">
+        <span class="row-head">
+            <strong>{{ member.fullName }}</strong>
+            @if (isAnonymized(member)) {
+            <span class="badge">Anonimizado</span>
+            }
+        </span>
+        <span class="row-actions">
+            <button class="btn btn-secondary btn-sm" type="button" [disabled]="busyId() !== null"
+                (click)="exportData(member)">Exportar dados</button>
+            @if (!isAnonymized(member)) {
+            <button class="btn btn-secondary btn-sm" type="button" [disabled]="busyId() !== null"
+                (click)="startAnonymize(member)">Anonimizar…</button>
+            }
+        </span>
+    </li>
+    }
+</ul>
+}
+
+<section class="history" aria-labelledby="titulo-historico">
+    <h2 id="titulo-historico">Histórico</h2>
+    @if (history().length === 0) {
+    <p class="muted" role="status">Nenhuma exportação ou anonimização registrada ainda.</p>
+    } @else {
+    <ul class="rows" aria-label="Histórico de privacidade">
+        @for (entry of history(); track entry.id) {
+        <li class="row-plain">
+            <strong>{{ actionLabel[entry.action] }}</strong> · {{ entry.memberName }}
+            <span class="muted">
+                · {{ entry.performedAt | date: 'dd/MM/yyyy HH:mm' }} · por {{ entry.performedBy }}
+            </span>
+        </li>
+        }
+    </ul>
+    }
+</section>
+}

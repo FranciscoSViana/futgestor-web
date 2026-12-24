@@ -1,5 +1,6 @@
 <h1 class="page-title">Relatórios</h1>
 <p class="muted">Quem está em atraso e quanto o grupo arrecadou mês a mês.</p>
+<p><a [routerLink]="['../reminders']">Configurar lembretes de cobrança</a></p> <!-- NOVO -->
 
 <section class="card block" aria-labelledby="titulo-inadimplencia">
     <h2 id="titulo-inadimplencia">Inadimplência</h2>
@@ -23,6 +24,15 @@
     <p class="muted" role="status">Ninguém em atraso em {{ date(report.asOf) }}.</p>
     } @else {
     <p class="total">Total em aberto em {{ date(report.asOf) }}: <strong>{{ money(report.totalOutstanding) }}</strong></p>
+    <div class="collect"> <!-- NOVO -->
+        <button class="btn btn-primary btn-sm" type="button" [disabled]="collecting()" (click)="prepareCollection()"> <!-- NOVO -->
+            {{ collectPlan() ? 'Atualizar mensagens' : 'Preparar cobranças' }} <!-- NOVO -->
+        </button> <!-- NOVO -->
+        <p class="muted collect-hint">Nada é enviado sozinho: o WhatsApp abre no seu aparelho, só para quem autorizou.</p> <!-- NOVO -->
+    </div> <!-- NOVO -->
+    @if (collectError(); as message) { <!-- NOVO -->
+    <p class="alert" role="alert">{{ message }}</p> <!-- NOVO -->
+    } <!-- NOVO -->
     <ul class="rows" aria-label="Membros em atraso">
         @for (member of report.members; track member.memberId) {
         <li class="row">
@@ -35,6 +45,21 @@
                 · mais antiga: {{ date(member.oldestDueDate) }} · {{ member.daysLate }}
                 {{ member.daysLate === 1 ? 'dia' : 'dias' }} de atraso
             </span>
+            @if (collectPlan(); as plan) { <!-- NOVO -->
+            @if (plan.get(member.memberId); as row) { <!-- NOVO -->
+            <span class="row-actions"> <!-- NOVO -->
+                @if (row.whatsappUrl) { <!-- NOVO -->
+                <a class="btn btn-primary btn-sm" [href]="row.whatsappUrl" target="_blank" rel="noopener">Cobrar no WhatsApp</a> <!-- NOVO -->
+                } <!-- NOVO -->
+                <button class="btn btn-secondary btn-sm" type="button" (click)="copyMessage(member.memberId, row.text)"> <!-- NOVO -->
+                    {{ copiedId() === member.memberId ? 'Copiado!' : 'Copiar mensagem' }} <!-- NOVO -->
+                </button> <!-- NOVO -->
+                @if (row.reason) { <!-- NOVO -->
+                <span class="row-meta">{{ row.reason }}</span> <!-- NOVO -->
+                } <!-- NOVO -->
+            </span> <!-- NOVO -->
+            } <!-- NOVO -->
+            } <!-- NOVO -->
         </li>
         }
     </ul>

@@ -5,6 +5,10 @@
     }
 </div>
 
+@if (isManager()) { <!-- NOVO -->
+<p class="muted"><a routerLink="privacy">Privacidade e LGPD</a>: exportar ou anonimizar os dados de um membro.</p> <!-- NOVO -->
+} <!-- NOVO -->
+
 <div class="toolbar">
     <div class="field search">
         <label for="busca">Buscar por nome</label>
@@ -64,6 +68,13 @@
         @if (member.notes) {
         <p class="member-notes">{{ member.notes }}</p>
         }
+        @if (member.phone && member.status !== 'INACTIVE') { <!-- NOVO -->
+        <label class="consent"> <!-- NOVO -->
+            <input #consentInput type="checkbox" [checked]="hasConsent(member)" [disabled]="busyId() === member.id"
+                (change)="toggleConsent(member, consentInput)" /> <!-- NOVO -->
+            <span>Autoriza ser cobrado pelo WhatsApp</span> <!-- NOVO -->
+        </label> <!-- NOVO -->
+        } <!-- NOVO -->
 
         <div class="member-actions">
             <a class="btn btn-secondary btn-sm" [routerLink]="[member.id, 'edit']">Editar</a>

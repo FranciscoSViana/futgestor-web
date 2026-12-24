@@ -1,0 +1,11 @@
+.git
+.gitignore
+.idea
+.angular
+node_modules
+dist
+_backup-*
+coverage
+*.log
+.env
+.env.*
