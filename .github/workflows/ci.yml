@@ -23,3 +23,44 @@ jobs:
         run: npx ng test --watch=false
       - name: Build
         run: npx ng build
+      - name: Conferir a pasta de saída usada pelo Dockerfile
+        run: test -f dist/futgestor-web/browser/index.html
+
+  # Constrói a imagem sempre (valida o Dockerfile). Só publica no Docker Hub em push na main,
+  # e só depois de testes e build passarem.
+  docker:
+    needs: test-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env:
+      IMAGE: ${{ secrets.DOCKERHUB_USERNAME }}/futgestor-web
+      PUBLICAR: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Entrar no Docker Hub
+        if: env.PUBLICAR == 'true'
+        uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_PASSWORD }}
+      - name: Definir tags
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ${{ env.IMAGE }}
+          flavor: latest=false
+          tags: |
+            type=sha,format=short
+            type=ref,event=branch
+      - name: Construir (e publicar na main)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: ${{ env.PUBLICAR == 'true' }}
+          load: ${{ env.PUBLICAR != 'true' }}
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          provenance: false
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
