@@ -52,4 +52,10 @@ describe('EventApiService', () => {
         api.bill('e1').subscribe();
         expectCall('/api/v1/g/tqfc/events/e1/charges', 'POST', {});
     });
+
+    // NOVO
+    it('deletes an event', () => {
+        api.delete('e1').subscribe();
+        expectCall('/api/v1/g/tqfc/events/e1', 'DELETE');
+    });
 });

@@ -9,6 +9,7 @@ import {
     EventSplit,
     EventSummary,
 } from '../../../core/models/event';
+import { EventAgendaItem } from '../../../core/models/event-agenda'; // NOVO
 import { GroupUrlService } from '../../../core/services/group-url.service';
 
 /** Cliente de /g/{slug}/events. Tudo é só do gestor (o back confere). */
@@ -49,4 +50,14 @@ export class EventApiService {
     bill(id: string): Observable<BillEventResult> {
         return this.http.post<BillEventResult>(this.urls.url(`events/${encodeURIComponent(id)}/charges`), {});
     }
+
+    /** Agenda para qualquer membro: eventos de hoje em diante, sem custo. */ // NOVO
+    agenda(): Observable<EventAgendaItem[]> { // NOVO
+        return this.http.get<EventAgendaItem[]>(this.urls.url('events/agenda')); // NOVO
+    } // NOVO
+
+    /** Exclui o evento. O back responde 409 se ele já gerou cobranças (mesmo canceladas). */ // NOVO
+    delete(id: string): Observable<void> { // NOVO
+        return this.http.delete<void>(this.urls.url(`events/${encodeURIComponent(id)}`)); // NOVO
+    } // NOVO
 }

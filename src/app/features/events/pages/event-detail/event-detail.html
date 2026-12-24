@@ -147,4 +147,29 @@
     }
     }
 </section>
+
+<section class="card block" aria-label="Excluir evento"> <!-- NOVO -->
+    <h2>Excluir evento</h2> <!-- NOVO -->
+    @if (confirmingDelete()) { <!-- NOVO -->
+    <div class="panel" role="alertdialog" aria-label="Confirmar exclusão do evento"> <!-- NOVO -->
+        <p> <!-- NOVO -->
+            Vai excluir "{{ ev.title }}" e a lista de participantes. Só é possível se ele nunca gerou cobranças. <!-- NOVO -->
+        </p> <!-- NOVO -->
+        @if (deleteError(); as message) { <!-- NOVO -->
+        <p class="form-error" role="alert">{{ message }}</p> <!-- NOVO -->
+        } <!-- NOVO -->
+        <div class="actions"> <!-- NOVO -->
+            <button class="btn btn-danger" type="button" [disabled]="deleting()" (click)="deleteEvent()"> <!-- NOVO -->
+                {{ deleting() ? 'Excluindo…' : 'Confirmar exclusão' }} <!-- NOVO -->
+            </button> <!-- NOVO -->
+            <button class="btn btn-secondary" type="button" (click)="cancelDelete()">Cancelar</button> <!-- NOVO -->
+        </div> <!-- NOVO -->
+    </div> <!-- NOVO -->
+    } @else { <!-- NOVO -->
+    <p class="muted">Para um evento que já gerou cobranças, cancele as cobranças no mês; o evento fica no histórico.</p> <!-- NOVO -->
+    <div class="actions"> <!-- NOVO -->
+        <button class="btn btn-secondary" type="button" (click)="askDelete()">Excluir evento</button> <!-- NOVO -->
+    </div> <!-- NOVO -->
+    } <!-- NOVO -->
+</section> <!-- NOVO -->
 }

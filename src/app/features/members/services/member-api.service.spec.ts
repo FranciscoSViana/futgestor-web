@@ -55,4 +55,13 @@ describe('MemberApiService', () => {
     expect(() => api.list()).toThrow('Grupo não carregado.');
     current.set({ groupSlug: 'tqfc' });
   });
+
+  it('lê os papéis e troca o papel de um membro', () => { // NOVO
+    api.roles().subscribe(); // NOVO
+    http.expectOne({ method: 'GET', url: '/api/v1/g/tqfc/members/roles' }).flush([]); // NOVO
+    api.changeRole('m1', 'MANAGER').subscribe(); // NOVO
+    const req = http.expectOne({ method: 'PUT', url: '/api/v1/g/tqfc/members/m1/role' }); // NOVO
+    expect(req.request.body).toEqual({ role: 'MANAGER' }); // NOVO
+    req.flush({ memberId: 'm1', role: 'MANAGER' }); // NOVO
+  }); // NOVO
 });

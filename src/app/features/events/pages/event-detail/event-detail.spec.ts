@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterModule } from '@angular/router';
+import { ActivatedRoute, Router, RouterModule } from '@angular/router'; // NOVO
 import { GroupSessionService } from '../../../../core/services/group-session.service';
 import { SharedModule } from '../../../../shared/shared-module';
 import { EventForm } from '../../components/event-form/event-form';
@@ -171,5 +171,34 @@ describe('EventDetailPage', () => {
         fixture.detectChanges();
         expect(el.querySelector('h1')?.textContent).toContain('fim de ano');
         expect(el.querySelector('app-event-form')).toBeNull();
+    });
+
+    // NOVO
+    it('asks for confirmation before deleting, then goes back to the list', () => {
+        const { fixture, el, click } = setup();
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        click('Excluir evento');
+        expect(el.querySelector('[role="alertdialog"][aria-label="Confirmar exclusão do evento"]')).toBeTruthy();
+        click('Confirmar exclusão');
+        const req = http.expectOne(`${BASE}/events/e1`);
+        expect(req.request.method).toBe('DELETE');
+        req.flush(null, { status: 204, statusText: 'No Content' });
+        fixture.detectChanges();
+        expect(navigate).toHaveBeenCalledWith(['..'], expect.objectContaining({ relativeTo: expect.anything() }));
+    });
+
+    // NOVO
+    it('keeps the event and shows the reason when it already has charges', () => {
+        const { fixture, el, click } = setup();
+        const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
+        click('Excluir evento');
+        click('Confirmar exclusão');
+        http.expectOne(`${BASE}/events/e1`).flush(
+            { detail: 'Este evento já gerou cobranças e não pode ser excluído.', code: 'EVENT_HAS_CHARGES' },
+            { status: 409, statusText: 'Conflict' });
+        fixture.detectChanges();
+        expect(el.querySelector('[aria-label="Confirmar exclusão do evento"] .form-error')?.textContent)
+            .toContain('já gerou cobranças');
+        expect(navigate).not.toHaveBeenCalled();
     });
 });

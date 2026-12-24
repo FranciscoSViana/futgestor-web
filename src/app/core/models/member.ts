@@ -22,3 +22,11 @@ export interface MemberInput {
     joinedOn: string | null; // obrigatório na edição
     notes: string | null;
 }
+
+/** Papel de quem tem conta no grupo (GET /members/roles e PUT /members/{id}/role). */ // NOVO
+export type GroupRole = 'MANAGER' | 'MEMBER'; // NOVO
+
+export interface MemberRole { // NOVO
+    memberId: string; // NOVO
+    role: GroupRole; // NOVO
+} // NOVO

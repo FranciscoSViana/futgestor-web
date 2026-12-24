@@ -1,0 +1,36 @@
+<h1 class="page-title">Agenda</h1>
+<p class="muted">Próximos churrascos, jogos e confraternizações do grupo.</p>
+
+@if (loading()) {
+<p class="muted" role="status">Carregando…</p>
+} @else if (error(); as message) {
+<div class="alert" role="alert">
+    <p>{{ message }}</p>
+    <button class="btn btn-secondary btn-sm" type="button" (click)="load()">Tentar de novo</button>
+</div>
+} @else if (items().length === 0) {
+<p class="muted" role="status">Nenhum evento marcado por enquanto.</p>
+} @else {
+<ul class="items" aria-label="Próximos eventos">
+    @for (item of items(); track item.id) {
+    <li class="card item">
+        <span class="item-head">
+            <strong class="item-title">{{ item.title }}</strong>
+            <span class="badges">
+                <span class="badge" data-status="ACTIVE">{{ typeLabel(item.type) }}</span>
+                @if (item.participating) {
+                <span class="badge" data-role="MANAGER">Você está na lista</span>
+                }
+            </span>
+        </span>
+        <span class="item-meta">
+            {{ date(item.date) }}@if (item.location) { · {{ item.location }}} · {{ item.participantCount }}
+            {{ item.participantCount === 1 ? 'confirmado' : 'confirmados' }}
+        </span>
+        @if (item.notes) {
+        <p class="item-notes">{{ item.notes }}</p>
+        }
+    </li>
+    }
+</ul>
+}

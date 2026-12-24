@@ -1,5 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router'; // NOVO
 import { forkJoin } from 'rxjs';
 import { problemMessage } from '../../../../core/http/problem-message';
 import { BillEventResult, EventDetail, EventInput, EventSplit } from '../../../../core/models/event';
@@ -31,7 +31,9 @@ export class EventDetailPage {
     private readonly api = inject(EventApiService);
     private readonly membersApi = inject(MemberApiService);
     private readonly session = inject(GroupSessionService);
-    private readonly eventId = inject(ActivatedRoute).snapshot.paramMap.get('eventId') ?? '';
+    private readonly route = inject(ActivatedRoute); // NOVO
+    private readonly router = inject(Router); // NOVO
+    private readonly eventId = this.route.snapshot.paramMap.get('eventId') ?? ''; // NOVO
 
     protected readonly slug = computed(() => this.session.current()?.groupSlug ?? '');
     protected readonly money = formatMoney;
@@ -62,6 +64,10 @@ export class EventDetailPage {
     protected readonly billing = signal(false);
     protected readonly billError = signal<string | null>(null);
     protected readonly billed = signal<BillEventResult | null>(null);
+
+    protected readonly confirmingDelete = signal(false); // NOVO
+    protected readonly deleting = signal(false); // NOVO
+    protected readonly deleteError = signal<string | null>(null); // NOVO
 
     protected readonly includedCount = computed(() => this.rows().filter((row) => row.included).length);
     protected readonly splitTotal = computed(() =>
@@ -218,6 +224,32 @@ export class EventDetailPage {
             },
         });
     }
+
+    protected askDelete(): void { // NOVO
+        this.deleteError.set(null); // NOVO
+        this.confirmingDelete.set(true); // NOVO
+    } // NOVO
+
+    protected cancelDelete(): void { // NOVO
+        this.confirmingDelete.set(false); // NOVO
+    } // NOVO
+
+    protected deleteEvent(): void { // NOVO
+        if (this.deleting()) { // NOVO
+            return; // NOVO
+        } // NOVO
+        this.deleting.set(true); // NOVO
+        this.deleteError.set(null); // NOVO
+        this.api.delete(this.eventId).subscribe({ // NOVO
+            next: () => { // NOVO
+                void this.router.navigate(['..'], { relativeTo: this.route }); // NOVO
+            }, // NOVO
+            error: (error: unknown) => { // NOVO
+                this.deleteError.set(problemMessage(error, 'Não foi possível excluir o evento.')); // NOVO
+                this.deleting.set(false); // NOVO
+            }, // NOVO
+        }); // NOVO
+    } // NOVO
 
     // ---- internos ----
 

@@ -1,0 +1,39 @@
+.items {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.item {
+    display: grid;
+    gap: 0.25rem;
+}
+
+.item-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+}
+
+.badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+}
+
+.item-title {
+    font-size: 1.0625rem;
+}
+
+.item-meta {
+    color: var(--color-muted);
+    font-size: 0.9375rem;
+}
+
+.item-notes {
+    margin: 0.25rem 0 0;
+}

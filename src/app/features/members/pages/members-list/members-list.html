@@ -45,6 +45,9 @@
         <div class="member-head">
             <h2 class="member-name">{{ member.fullName }}</h2>
             <span class="badge" [attr.data-status]="member.status">{{ statusLabel[member.status] }}</span>
+            @if (roleOf(member) === 'MANAGER') { <!-- NOVO -->
+            <span class="badge" data-role="MANAGER">Gestor</span> <!-- NOVO -->
+            } <!-- NOVO -->
         </div>
 
         <p class="member-meta">
@@ -78,9 +81,6 @@
             </button>
             }
             }
-            @if (member.hasLogin && member.status !== 'INACTIVE') { <!-- NOVO -->
-            <app-member-password-reset [member]="member" /> <!-- NOVO -->
-            } <!-- NOVO -->
             @if (!member.hasLogin && member.status !== 'INACTIVE') {
             @if (linkPendingId() === member.id) { <!-- NOVO -->
             <button class="btn btn-primary btn-sm" type="button" [disabled]="busyId() === member.id"
@@ -97,6 +97,25 @@
             } <!-- NOVO -->
             <app-member-invite [member]="member" />
             }
+            @if (member.hasLogin && member.status !== 'INACTIVE') { <!-- NOVO -->
+            <app-member-password-reset [member]="member" /> <!-- NOVO -->
+            } <!-- NOVO -->
+            @if (roleOf(member); as role) { <!-- NOVO -->
+            @if (member.status !== 'INACTIVE') { <!-- NOVO -->
+            @if (rolePendingId() === member.id) { <!-- NOVO -->
+            <button class="btn btn-primary btn-sm" type="button" [disabled]="busyId() === member.id"
+                (click)="requestRoleChange(member)"> <!-- NOVO -->
+                Confirmar: {{ role === 'MANAGER' ? 'remover de gestor' : 'tornar gestor' }} <!-- NOVO -->
+            </button> <!-- NOVO -->
+            <button class="btn btn-secondary btn-sm" type="button" (click)="cancelRoleChange()">Cancelar</button> <!-- NOVO -->
+            } @else { <!-- NOVO -->
+            <button class="btn btn-secondary btn-sm" type="button" [disabled]="busyId() === member.id"
+                (click)="requestRoleChange(member)"> <!-- NOVO -->
+                {{ role === 'MANAGER' ? 'Remover de gestor' : 'Tornar gestor' }} <!-- NOVO -->
+            </button> <!-- NOVO -->
+            } <!-- NOVO -->
+            } <!-- NOVO -->
+            } <!-- NOVO -->
         </div>
         }
     </li>

@@ -1,6 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { problemMessage } from '../../../../core/http/problem-message';
-import { Member, MemberStatus, MemberStatusAction } from '../../../../core/models/member';
+import { GroupRole, Member, MemberStatus, MemberStatusAction } from '../../../../core/models/member';
 import { GroupSessionService } from '../../../../core/services/group-session.service';
 import { POSITION_LABEL, STATUS_LABEL } from '../../member-labels';
 import { MemberApiService } from '../../services/member-api.service';
@@ -59,6 +59,9 @@ export class MembersList {
   protected readonly linkPendingId = signal<string | null>(null); // NOVO
   protected readonly linkedNotice = signal<string | null>(null); // NOVO
 
+  protected readonly roles = signal<Map<string, GroupRole>>(new Map()); // NOVO
+  protected readonly rolePendingId = signal<string | null>(null); // NOVO
+
   protected readonly counts = computed(() => {
     const all = this.members();
     return {
@@ -80,7 +83,18 @@ export class MembersList {
 
   constructor() {
     this.load();
+    if (this.isManager()) { // NOVO
+      this.loadRoles(); // NOVO
+    } // NOVO
   }
+
+  /** O papel de cada pessoa com conta. Se falhar, a lista segue sem os botões de papel. */ // NOVO
+  private loadRoles(): void { // NOVO
+    this.api.roles().subscribe({ // NOVO
+      next: (list) => this.roles.set(new Map(list.map((item) => [item.memberId, item.role]))), // NOVO
+      error: () => this.roles.set(new Map()), // NOVO
+    }); // NOVO
+  } // NOVO
 
   protected load(): void {
     this.loading.set(true);
@@ -145,6 +159,40 @@ export class MembersList {
 
   protected cancelLinkMe(): void { // NOVO
     this.linkPendingId.set(null); // NOVO
+  } // NOVO
+
+  protected roleOf(member: Member): GroupRole | null { // NOVO
+    return this.roles().get(member.id) ?? null; // NOVO
+  } // NOVO
+
+  /** Mudar papel pede uma segunda confirmação, porque muda quem administra o grupo. */ // NOVO
+  protected requestRoleChange(member: Member): void { // NOVO
+    const current = this.roleOf(member); // NOVO
+    if (current === null) { // NOVO
+      return; // NOVO
+    } // NOVO
+    this.actionError.set(null); // NOVO
+    if (this.rolePendingId() !== member.id) { // NOVO
+      this.rolePendingId.set(member.id); // NOVO
+      return; // NOVO
+    } // NOVO
+    this.rolePendingId.set(null); // NOVO
+    this.busyId.set(member.id); // NOVO
+    const next: GroupRole = current === 'MANAGER' ? 'MEMBER' : 'MANAGER'; // NOVO
+    this.api.changeRole(member.id, next).subscribe({ // NOVO
+      next: (updated) => { // NOVO
+        this.roles.update((map) => new Map(map).set(updated.memberId, updated.role)); // NOVO
+        this.busyId.set(null); // NOVO
+      }, // NOVO
+      error: (error: unknown) => { // NOVO
+        this.actionError.set(problemMessage(error, 'Não foi possível mudar o papel.')); // NOVO
+        this.busyId.set(null); // NOVO
+      }, // NOVO
+    }); // NOVO
+  } // NOVO
+
+  protected cancelRoleChange(): void { // NOVO
+    this.rolePendingId.set(null); // NOVO
   } // NOVO
 
   protected cancelPending(): void {

@@ -3,7 +3,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { RouterModule } from '@angular/router';
-import { Member } from '../../../../core/models/member';
+import { Member, MemberRole } from '../../../../core/models/member';
 import { GroupSessionService } from '../../../../core/services/group-session.service';
 import { SharedModule } from '../../../../shared/shared-module';
 import { MembersList } from './members-list';
@@ -33,7 +33,7 @@ const MEMBERS = [
 describe('MembersList', () => {
   let http: HttpTestingController;
 
-  function setup(manager: boolean) {
+  function setup(manager: boolean, roles: MemberRole[] = [], list: Member[] = MEMBERS) { // NOVO
     TestBed.configureTestingModule({
       imports: [SharedModule, ReactiveFormsModule, RouterModule.forRoot([])],
       declarations: [MembersList, MemberInvite, MemberPasswordReset], // NOVO
@@ -49,7 +49,10 @@ describe('MembersList', () => {
     http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(MembersList);
     fixture.detectChanges();
-    http.expectOne('/api/v1/g/tqfc/members').flush(MEMBERS);
+    http.expectOne('/api/v1/g/tqfc/members').flush(list); // NOVO
+    if (manager) { // NOVO
+      http.expectOne('/api/v1/g/tqfc/members/roles').flush(roles); // NOVO
+    } // NOVO
     fixture.detectChanges();
     return { fixture, el: fixture.nativeElement as HTMLElement };
   }
@@ -180,5 +183,49 @@ describe('MembersList', () => {
   it('membro comum não vê o botão de vincular', () => { // NOVO
     const { el } = setup(false); // NOVO
     expect(el.textContent).not.toContain('Este cadastro sou eu'); // NOVO
+  }); // NOVO
+
+  const WITH_LOGIN = [member({ id: 'm1', fullName: 'Ana Souza', hasLogin: true }), member({ id: 'm2', fullName: 'Bruno Lima', hasLogin: true })]; // NOVO
+  const ROLES: MemberRole[] = [{ memberId: 'm1', role: 'MANAGER' }, { memberId: 'm2', role: 'MEMBER' }]; // NOVO
+
+  it('mostra o selo "Gestor" e o botão certo para cada papel', () => { // NOVO
+    const { el } = setup(true, ROLES, WITH_LOGIN); // NOVO
+    expect(el.querySelectorAll('[data-role="MANAGER"]').length).toBe(1); // NOVO
+    expect(el.textContent).toContain('Remover de gestor'); // NOVO
+    expect(el.textContent).toContain('Tornar gestor'); // NOVO
+  }); // NOVO
+
+  it('promover pede confirmação e depois troca o papel na tela', () => { // NOVO
+    const { fixture, el } = setup(true, ROLES, WITH_LOGIN); // NOVO
+    clickAction(el, 'Tornar gestor'); // NOVO
+    fixture.detectChanges(); // NOVO
+    http.expectNone((req) => req.url.endsWith('/role')); // NOVO
+
+    clickAction(el, 'Confirmar: tornar gestor'); // NOVO
+    const req = http.expectOne((r) => r.method === 'PUT' && r.url === '/api/v1/g/tqfc/members/m2/role'); // NOVO
+    expect(req.request.body).toEqual({ role: 'MANAGER' }); // NOVO
+    req.flush({ memberId: 'm2', role: 'MANAGER' }); // NOVO
+    fixture.detectChanges(); // NOVO
+    expect(el.querySelectorAll('[data-role="MANAGER"]').length).toBe(2); // NOVO
+  }); // NOVO
+
+  it('mostra o motivo quando o back recusa rebaixar o último gestor', () => { // NOVO
+    const { fixture, el } = setup(true, [{ memberId: 'm1', role: 'MANAGER' }], WITH_LOGIN); // NOVO
+    clickAction(el, 'Remover de gestor'); // NOVO
+    fixture.detectChanges(); // NOVO
+    clickAction(el, 'Confirmar: remover de gestor'); // NOVO
+    http.expectOne((r) => r.url.endsWith('/m1/role')).flush( // NOVO
+      { detail: 'O grupo precisa ter ao menos um gestor.', code: 'LAST_MANAGER' }, // NOVO
+      { status: 422, statusText: 'Unprocessable' }, // NOVO
+    ); // NOVO
+    fixture.detectChanges(); // NOVO
+    expect(el.querySelector('[role="alert"]')?.textContent).toContain('ao menos um gestor'); // NOVO
+    expect(el.querySelectorAll('[data-role="MANAGER"]').length).toBe(1); // NOVO
+  }); // NOVO
+
+  it('membro comum não pede os papéis nem vê os botões', () => { // NOVO
+    const { el } = setup(false, [], WITH_LOGIN); // NOVO
+    expect(el.textContent).not.toContain('Tornar gestor'); // NOVO
+    expect(el.querySelectorAll('[data-role="MANAGER"]').length).toBe(0); // NOVO
   }); // NOVO
 });

@@ -20,6 +20,7 @@
     --c-primary-line: rgb(61 220 151 / 35%);
     --c-accent: #d4f23c;
     --c-danger: #ff8a80;
+    --c-danger-solid: #c62828; // NOVO: fundo de botão com texto branco (contraste ~5,6:1)
     --c-danger-bg: rgb(255 138 128 / 10%);
     --c-danger-line: rgb(255 138 128 / 40%);
     --c-warning: #f5c26b;
@@ -46,6 +47,7 @@
     --c-primary-line: #9fd3bd;
     --c-accent: #b5e61d; // destaque (lima) usado em detalhes, nunca como texto sobre branco
     --c-danger: #b3261e;
+    --c-danger-solid: #b3261e; // NOVO
     --c-danger-bg: #fdecea;
     --c-danger-line: #f0b4af;
     --c-warning: #7a4f00;
@@ -387,11 +389,11 @@ a.card {
 }
 
 .btn-danger {
-    background: var(--c-danger);
+    background: var(--c-danger-solid); // NOVO
     color: #ffffff;
 
     &:hover:not(:disabled) {
-        background: color-mix(in srgb, var(--c-danger) 88%, black);
+        background: color-mix(in srgb, var(--c-danger-solid) 88%, black); // NOVO
     }
 }
 
@@ -497,6 +499,11 @@ a.card {
     &[data-status='INACTIVE'] {
         color: var(--c-muted);
     }
+
+    &[data-role='MANAGER'] { // NOVO
+        border-color: var(--c-primary-line); // NOVO
+        color: var(--c-primary); // NOVO
+    } // NOVO
 }
 
 // ---------------------------------------------------------------- carregando

@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Service } from '@angular/core';
 import { Observable } from 'rxjs';
 import { AppConfigService } from '../../../core/config/app-config.service';
-import { Member, MemberInput, MemberStatusAction } from '../../../core/models/member';
+import { GroupRole, Member, MemberInput, MemberRole, MemberStatusAction } from '../../../core/models/member';
 import { GroupSessionService } from '../../../core/services/group-session.service';
 
 /** Cliente de /api/v1/g/{slug}/members. O grupo vem do vínculo já carregado pelo groupGuard. */
@@ -35,6 +35,16 @@ export class MemberApiService {
     /** O gestor liga a própria conta ao cadastro {@code id} (quem também joga). */
     linkMyAccount(id: string): Observable<Member> { // NOVO
         return this.http.post<Member>(`${this.baseUrl()}/${encodeURIComponent(id)}/link-me`, {}); // NOVO
+    } // NOVO
+
+    /** Papéis de quem tem conta no grupo. Só o gestor consegue ler. */ // NOVO
+    roles(): Observable<MemberRole[]> { // NOVO
+        return this.http.get<MemberRole[]>(`${this.baseUrl()}/roles`); // NOVO
+    } // NOVO
+
+    /** Promove a gestor ou rebaixa a membro (o back recusa rebaixar o último gestor). */ // NOVO
+    changeRole(id: string, role: GroupRole): Observable<MemberRole> { // NOVO
+        return this.http.put<MemberRole>(`${this.baseUrl()}/${encodeURIComponent(id)}/role`, { role }); // NOVO
     } // NOVO
 
     private baseUrl(): string {

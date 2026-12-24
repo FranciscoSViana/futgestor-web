@@ -9,6 +9,7 @@ interface NavItem {
   icon: string;
   path: string | null; // null = ainda não disponível
   managerOnly?: boolean;
+  memberOnly?: boolean; // NOVO: o gestor já tem "Eventos"
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -17,6 +18,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Plano', icon: 'plan', path: 'plan' },
   { label: 'Cobranças', icon: 'wallet', path: 'billing' },
   { label: 'Eventos', icon: 'calendar', path: 'events', managerOnly: true },
+  { label: 'Agenda', icon: 'calendar', path: 'events/agenda', memberOnly: true }, // NOVO
   { label: 'Relatórios', icon: 'chart', path: null }, // continua "Em breve"
 ];
 
@@ -66,7 +68,10 @@ export class MainLayout {
 
   /** Itens que a pessoa pode usar; os de gestor somem para o membro comum. */
   protected readonly visibleItems = computed(() =>
-    NAV_ITEMS.filter((item) => !item.managerOnly || this.session()?.role === 'MANAGER'),
+    NAV_ITEMS.filter((item) => {
+      const manager = this.session()?.role === 'MANAGER'; // NOVO
+      return (!item.managerOnly || manager) && (!item.memberOnly || !manager); // NOVO
+    }),
   );
 
   protected setTheme(mode: ThemeMode): void {
